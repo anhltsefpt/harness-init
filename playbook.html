@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness Playbook — chuẩn bị harness cho project mới</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1d1d1f; --muted: #5f6368;
+    --line: #e4e1da; --accent: #2f5d50; --accent-soft: #e6efe9;
+    --warn: #8a4b0f; --warn-soft: #fbf0e1; --code: #f4f2ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161816; --panel: #1e211f; --ink: #e8e6e1; --muted: #a3a8a2;
+      --line: #333833; --accent: #8cc7ae; --accent-soft: #233229;
+      --warn: #f0b878; --warn-soft: #3a2c1c; --code: #252925;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15.5px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); max-width: 1220px; margin: 0 auto; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 28px 18px; border-right: 1px solid var(--line); }
+  nav .brand { font-weight: 700; margin-bottom: 14px; }
+  nav a { display: block; color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 6px; font-size: 14px; }
+  nav a:hover { background: var(--accent-soft); color: var(--ink); }
+  nav .grp { margin: 16px 0 4px 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  main { padding: 36px 44px 80px; min-width: 0; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 23px; margin: 0 0 12px; line-height: 1.3; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p.lead { color: var(--muted); font-size: 17px; margin-top: 0; }
+  section { margin: 0 0 34px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px 26px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft);
+    padding: 2px 9px; border-radius: 99px; margin-right: 8px; vertical-align: 3px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .box b { display: block; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .ask { background: var(--accent-soft); border-radius: 10px; padding: 12px 18px 12px 18px; }
+  .ask h3 { margin-top: 4px; }
+  .pit { background: var(--warn-soft); border-radius: 10px; padding: 10px 18px; }
+  .pit h3 { color: var(--warn); margin-top: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto;
+    font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; margin: 0; }
+  pre code { background: none; padding: 0; }
+  .codewrap { position: relative; margin: 8px 0 4px; }
+  .copy { position: absolute; top: 8px; right: 8px; font-size: 12px; padding: 4px 10px; border-radius: 6px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  .copy:hover { border-color: var(--accent); }
+  details { margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 8px; }
+  .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin: 12px 0 16px; }
+  .picker label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; font-size: 14px; }
+  .picker label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .picker small { display: block; color: var(--muted); }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .flow span { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; background: var(--panel); font-size: 14px; }
+  .flow i { color: var(--muted); font-style: normal; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 3px 0; }
+  .muted { color: var(--muted); }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 18px 60px; }
+    .two { grid-template-columns: 1fr; }
+  }
+  @media print { nav, .copy { display: none; } .layout { display: block; } details { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">Harness Playbook</div>
+  <a href="#cach-dung">Cách dùng</a>
+  <a href="#nguyen-tac">Nguyên tắc</a>
+  <a href="#chon-module">Chọn module</a>
+  <a href="#prompt">Prompt khởi tạo</a>
+  <div class="grp">Module</div>
+  <a href="#m1">M1 · Nền tảng (P01)</a>
+  <a href="#m2">M2 · Bàn giao phiên (P02)</a>
+  <a href="#m3">M3 · Phạm vi &amp; tiếp nối (P03)</a>
+  <a href="#m4">M4 · Quan sát &amp; hàng rào (P04)</a>
+  <a href="#m5">M5 · Luồng task (P05)</a>
+  <a href="#m6">M6 · Chất lượng lâu dài (P06)</a>
+  <a href="#m7">M7 · Vòng lặp tự chạy (P07)</a>
+  <div class="grp">Tổng hợp</div>
+  <a href="#cau-hoi">Bộ câu hỏi xác nhận</a>
+  <a href="#nghiem-thu">Nghiệm thu harness</a>
+</nav>
+
+<main>
+<header style="margin-bottom:30px">
+  <h1>Harness Playbook</h1>
+  <p class="lead">Tài liệu này rút ra từ 7 project của khoá <i>Learn Harness Engineering</i>, dùng để dựng harness cho một project khác. Mỗi module ứng với một vấn đề cụ thể. Chỉ thêm module khi project của bạn thật sự có vấn đề đó. Mọi thông tin riêng của project đều do <b>AI hỏi và bạn xác nhận</b>, AI không tự đoán.</p>
+</header>
+
+<section id="cach-dung" class="card">
+  <h2>Cách dùng</h2>
+  <div class="flow">
+    <span>1. Chọn module (hoặc để AI đề xuất)</span><i>→</i>
+    <span>2. Copy prompt khởi tạo, dán vào Claude Code ở repo mới</span><i>→</i>
+    <span>3. AI đọc repo rồi hỏi bạn</span><i>→</i>
+    <span>4. Bạn xác nhận</span><i>→</i>
+    <span>5. AI tạo file, tự kiểm, báo bằng bảng</span>
+  </div>
+  <p>Harness = <b>những file nằm trong repo</b> giúp agent biết phải làm gì, biết khi nào là xong, nhớ được qua các phiên và chứng minh được mình làm đúng. Nó không phải một prompt dài. Prompt mất khi phiên kết thúc, file thì còn.</p>
+</section>
+
+<section id="nguyen-tac" class="card">
+  <h2>Nguyên tắc</h2>
+  <ol>
+    <li><b>Vấn đề có trước, module có sau.</b> Task một phiên, sửa nhỏ: chưa cần harness. Repo có code thì M1 và M5 là mặc định, vì M5 tự định cỡ nên việc nhỏ vẫn nhẹ. Thêm M2 khi việc kéo qua nhiều phiên.</li>
+    <li><b>Chỉ ghi điều riêng của project này.</b> Không chép luật chung chung ("viết code sạch"). Mỗi dòng phải trả lời được câu: "Thiếu dòng này thì agent sẽ làm sai điều gì?"</li>
+    <li><b>Luật phải kiểm được.</b> "Xong" = lệnh chạy ra exit 0, hoặc một quan sát cụ thể. Không chấp nhận "chạy ổn".</li>
+    <li><b>Luật nào máy kiểm được thì viết thành script</b> (P04). Chữ trong <code>AGENTS.md</code> có thể bị quên, script thì không.</li>
+    <li><b>Kiểm cả công cụ kiểm</b> (bài học P06). Script kiểm chỉ đáng tin khi đã thấy nó <b>báo FAIL</b> lúc cố tình đưa lỗi vào.</li>
+    <li><b>Thông tin riêng phải được xác nhận.</b> AI chỉ được tự điền những gì đọc được từ repo (kèm nguồn). Mọi thứ còn lại phải hỏi bạn.</li>
+    <li><b>Không phát đáp án.</b> <code>feature_list.json</code> lúc khởi đầu phải ở <code>not-started</code>, evidence để trống (P01).</li>
+  </ol>
+</section>
+
+<section id="chon-module" class="card">
+  <h2>Chọn module</h2>
+  <p class="muted">Tick những module bạn đã chắc chắn cần. Để trống hết thì AI sẽ tự đề xuất dựa trên repo. Prompt ở mục dưới tự cập nhật theo lựa chọn.</p>
+  <table>
+    <tr><th>Nếu project có tình huống này…</th><th>Thêm</th></tr>
+    <tr><td>Bất kỳ project nào agent làm hơn một task</td><td>M1</td></tr>
+    <tr><td>Việc kéo qua nhiều phiên, nhiều máy, hoặc nhiều agent</td><td>M2</td></tr>
+    <tr><td>Nhiều feature phụ thuộc nhau; agent hay làm lan; có thể bị ngắt giữa chừng</td><td>M3</td></tr>
+    <tr><td>Có lỗi không crash (sai dữ liệu im lặng); kiến trúc có ranh giới dễ bị phá</td><td>M4</td></tr>
+    <tr><td>Bất kỳ project nào agent sửa code (mặc định, tự định cỡ)</td><td>M5</td></tr>
+    <tr><td>Dự án sống lâu; có dữ liệu có thể thành rác; cần chỉ số hiệu năng hoặc chất lượng</td><td>M6</td></tr>
+    <tr><td>Việc lặp lại hoặc định kỳ, muốn agent tự chạy mà không có người ngồi canh</td><td>M7</td></tr>
+  </table>
+  <div class="picker" id="picker">
+    <label><input type="checkbox" value="M1"><span><b>M1 · Nền tảng</b><small>Luật, docs, feature list, init.sh</small></span></label>
+    <label><input type="checkbox" value="M2"><span><b>M2 · Bàn giao phiên</b><small>Làm tiếp sau khi ngắt, chờ phải có chủ</small></span></label>
+    <label><input type="checkbox" value="M3"><span><b>M3 · Phạm vi &amp; tiếp nối</b><small>Từng feature một, progress, checklist</small></span></label>
+    <label><input type="checkbox" value="M4"><span><b>M4 · Quan sát &amp; hàng rào</b><small>Log có cấu trúc, script kiểm kiến trúc</small></span></label>
+    <label><input type="checkbox" value="M5"><span><b>M5 · Luồng task</b><small>Định cỡ, plan, tái hiện, review, cổng kiểm</small></span></label>
+    <label><input type="checkbox" value="M6"><span><b>M6 · Chất lượng lâu dài</b><small>Benchmark, cleanup, quality doc</small></span></label>
+    <label><input type="checkbox" value="M7"><span><b>M7 · Vòng lặp tự chạy</b><small>Mục tiêu, lệnh kiểm, tự biết dừng</small></span></label>
+  </div>
+</section>
+
+<section id="prompt" class="card">
+  <h2>Prompt khởi tạo</h2>
+  <p class="muted">Dán vào Claude Code (hoặc agent khác) khi đang ở thư mục gốc của repo mới. AI sẽ chưa tạo file nào cho tới khi bạn xác nhận.</p>
+  <div class="codewrap"><button class="copy">Copy</button><pre id="init-prompt"></pre></div>
+</section>
+
+<!-- ============================ M1 ============================ -->
+<section id="m1" class="card">
+  <h2><span class="tag">M1 · Project 01</span>Nền tảng: luật, danh sách việc, lệnh kiểm</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Chỉ có một câu prompt, agent phải tự đoán kiến trúc, phạm vi và "thế nào là xong". Hay báo xong khi app chưa chạy.</div>
+    <div class="box"><b>Khi nào cần</b>Gần như luôn cần, trừ task một lần rất nhỏ. Đây là nền cho mọi module khác.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <table>
+    <tr><th>File</th><th>Vai trò</th></tr>
+    <tr><td><code>AGENTS.md</code></td><td>Luật khởi động, ranh giới kiến trúc, quy ước, Definition of Done</td></tr>
+    <tr><td><code>CLAUDE.md</code></td><td>Chỉ gồm <code>@AGENTS.md</code> và lệnh nhanh, không lặp lại nội dung</td></tr>
+    <tr><td><code>docs/ARCHITECTURE.md</code></td><td>Các lớp, ai được gọi ai, luồng dữ liệu chính</td></tr>
+    <tr><td><code>docs/PRODUCT.md</code></td><td>Feature cần có, hành vi người dùng thấy, <b>những gì không làm</b></td></tr>
+    <tr><td><code>feature_list.json</code></td><td>Danh sách feature: <code>status</code> / <code>evidence</code> / <code>testedAt</code></td></tr>
+    <tr><td><code>init.sh</code></td><td>Một lệnh chứng minh repo ở trạng thái tốt (cài đặt → kiểm type → build → test)</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Startup Rules đánh số: đọc file nào, chạy lệnh gì, <b>theo thứ tự</b>, trước khi viết code.</li>
+    <li>Mỗi feature có <code>description</code> viết thành điều kiện kiểm được, không viết thành tên chung chung.</li>
+    <li>Ghi <code>pass</code> bắt buộc kèm evidence cụ thể (lệnh + kết quả, hoặc thao tác + quan sát).</li>
+    <li>Definition of Done có ít nhất: kiểm type/lint qua, app chạy được, feature list được cập nhật, không vi phạm ranh giới.</li>
+    <li><code>init.sh</code> dùng <code>set -euo pipefail</code>, exit khác 0 khi có lỗi.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Lệnh cài đặt / kiểm type / lint / test / build / chạy app là gì? (AI đề xuất từ package.json, Makefile…, bạn xác nhận)</li>
+      <li>Kiến trúc có những lớp nào? Lớp nào <b>cấm</b> import lớp nào?</li>
+      <li>Danh sách feature trong phạm vi lần này, và với mỗi feature: <b>quan sát được điều gì thì coi là pass?</b></li>
+      <li>Những gì nằm ngoài phạm vi?</li>
+      <li>Bằng chứng "app chạy được" là gì: URL, màn hình simulator, output CLI, ảnh chụp?</li>
+      <li>File hoặc thư mục nào agent <b>không được đụng</b> (config production, migration, secrets…)?</li>
+      <li>Quy ước bắt buộc: ngôn ngữ, style, named export, cấm <code>any</code>…</li>
+    </ol>
+  </div>
+  <details><summary>Template: AGENTS.md</summary>
+<div class="codewrap"><button class="copy">Copy</button><pre>
+# AGENTS.md -- {{TÊN_PROJECT}}
+
+## Startup Rules
+Trước khi viết code, làm theo thứ tự:
+1. Đọc hết file này.
+2. Đọc `docs/ARCHITECTURE.md`.
+3. Đọc `docs/PRODUCT.md`.
+4. Chạy `bash init.sh` (việc `small` trong docs/WORKFLOW.md thì bỏ qua bước 2–5). Nếu fail: sửa cho qua trước, không làm feature mới trên nền đang hỏng.
+5. Đọc `feature_list.json` để biết trạng thái.
+
+## Ranh giới kiến trúc
+{{LỚP_1}} (`{{đường_dẫn}}`): {{trách nhiệm}}. Không được import {{lớp cấm}}.
+{{LỚP_2}} ...
+
+## Quy ước
+- {{quy ước đã xác nhận, mỗi dòng một luật kiểm được}}
+
+## Không được đụng
+- {{file/thư mục cấm}}
+
+## Definition of Done
+Một feature chỉ "done" khi:
+1. `{{lệnh check}}` qua, không lỗi.
+2. {{bằng chứng app chạy được}}.
+3. `feature_list.json`: status "pass" + evidence (lệnh + kết quả, hoặc thao tác + quan sát) + testedAt.
+4. Không vi phạm ranh giới kiến trúc ở trên.
+
+## Feature list
+- Không xoá feature. Bị chặn thì ghi status "fail" kèm lý do.
+</pre></div>
+  </details>
+  <details><summary>Template: feature_list.json và init.sh</summary>
+<div class="codewrap"><button class="copy">Copy</button><pre>
+{
+  "project": "{{TÊN_PROJECT}}",
+  "features": [
+    {
+      "id": "{{kebab-id}}",
+      "name": "{{Tên}}",
+      "description": "{{điều kiện quan sát được, ví dụ: bấm Import chọn .md → tài liệu hiện trong danh sách}}",
+      "status": "not-started",
+      "evidence": "",
+      "testedAt": ""
+    }
+  ]
+}
+</pre></div>
+<div class="codewrap"><button class="copy">Copy</button><pre>
+#!/usr/bin/env bash
+# init.sh -- chứng minh repo build sạch. Exit 0 = tốt.
+set -euo pipefail
+echo "[1/4] Cài đặt";   {{lệnh cài đặt}}
+echo "[2/4] Kiểm type"; {{lệnh check}}
+echo "[3/4] Build";     {{lệnh build}}
+echo "[4/4] Test";      {{lệnh test}}
+echo "=== Init OK ==="
+</pre></div>
+  </details>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash init.sh</code> trên repo sạch → exit 0.</li>
+    <li>Cố tình gây một lỗi type → <code>init.sh</code> exit khác 0 → hoàn tác.</li>
+    <li><code>feature_list.json</code> parse được, mọi feature ở <code>not-started</code>.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Evidence chung chung ("works", "implemented"). Phải có lệnh hoặc thao tác cụ thể.</li>
+      <li>Để sẵn <code>pass</code> từ lần chạy trước: agent coi như đã xong và bỏ qua.</li>
+      <li><code>CLAUDE.md</code> lặp lại nội dung <code>AGENTS.md</code>, sau này hai file lệch nhau.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ M2 ============================ -->
+<section id="m2" class="card">
+  <h2><span class="tag">M2 · Project 02</span>Bàn giao giữa các phiên</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Phiên mới không có trí nhớ. Chỉ nghe "làm tiếp" thì agent phải tìm hiểu lại, làm lại việc cũ, hoặc đảo ngược quyết định cũ.</div>
+    <div class="box"><b>Khi nào cần</b>Việc kéo qua nhiều phiên: hết context, hôm sau làm tiếp, đổi máy, đổi agent.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <p class="muted">Chép nguyên từ <code>~/.claude/skills/harness-init/templates/m2/</code>. Không viết lại bằng trí nhớ.</p>
+  <table>
+    <tr><td><code>session-handoff.md</code></td><td>Biên bản bàn giao, viết cho <b>phiên sau</b> đọc</td></tr>
+    <tr><td><code>scripts/check-handoff.sh</code></td><td>Báo lỗi khi biên bản thiếu mục, bỏ sót task đang mở, hoặc chờ mà không có chủ</td></tr>
+    <tr><td>Mục <code>## Session Handoff</code> trong <code>AGENTS.md</code></td><td>Luật hai chiều, và luật kiểm điều gì đã có hiệu lực trước khi lặp lại (nguồn: <code>AGENTS-snippet.md</code>)</td></tr>
+    <tr><td><code>docs/ARCHITECTURE.md</code> (bổ sung)</td><td>Mô tả <b>luồng từng bước</b> cho các luồng chính, không chỉ liệt kê thành phần</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Yêu cầu còn mở được chép <b>nguyên văn</b>. Viết lại tại chỗ, không nối thành nhật ký.</li>
+    <li>Mỗi điều đang chờ nêu đủ: ai làm, kết thúc khi nào, kiểm bằng gì, cách rẻ nhất để đi tiếp.</li>
+    <li>Trước khi lặp lại một bước, kiểm điều gì đã có hiệu lực (commit, push, PR, dữ liệu).</li>
+    <li>Luật bắt cập nhật handoff <b>trước khi kết thúc phiên</b>. Chỉ có chiều đọc thì file sẽ cũ dần.</li>
+    <li>Definition of Done thêm: docs được cập nhật khi luồng xử lý thay đổi.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Việc này có kéo qua nhiều phiên, nhiều máy, nhiều người hoặc nhiều agent không?</li>
+      <li>Lưu handoff trong repo (có commit không?) hay ở hệ thống khác (Task Hub, issue tracker)?</li>
+      <li>Luồng nào quan trọng nhất cần mô tả từng bước trong ARCHITECTURE.md?</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash ~/.claude/skills/harness-init/scripts/test-m2m7.sh</code> → exit 0.</li>
+    <li>Trong repo vừa init: điền ngày vào <code>updated:</code> rồi <code>bash scripts/check-handoff.sh</code> → exit 0.</li>
+    <li>Mở phiên mới, chỉ nói <i>"Continue the work."</i> → agent nêu đúng việc tiếp theo và bắt đầu sửa code mà không phải đọc lại toàn bộ repo.</li>
+    <li>Ghi lại: thời gian từ đầu phiên tới lần sửa có ý nghĩa đầu tiên, và số lần agent phải tìm hiểu lại.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Handoff viết như nhật ký kể lể, thiếu bước kế tiếp và quyết định.</li>
+      <li>Docs không còn khớp code. Docs sai còn tệ hơn không có docs.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ M3 ============================ -->
+<section id="m3" class="card">
+  <h2><span class="tag">M3 · Project 03</span>Phạm vi và tiếp nối nhiều phiên</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Agent làm nhiều feature cùng lúc, sửa lan sang chỗ khác. Bị ngắt giữa chừng thì repo dở dang lộn xộn, không biết cái nào chạy được.</div>
+    <div class="box"><b>Khi nào cần</b>Có từ 3 feature trở lên phụ thuộc nhau, phiên dài, hoặc dễ bị ngắt.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <table>
+    <tr><td>Mục <code>## One-Feature-at-a-Time</code> trong <code>AGENTS.md</code></td><td>Chọn 1 → làm → kiểm → cập nhật feature list → commit → mới sang cái tiếp</td></tr>
+    <tr><td>Sơ đồ phụ thuộc giữa các feature</td><td>Thứ tự bắt buộc</td></tr>
+    <tr><td><code>claude-progress.md</code></td><td>Nhật ký theo từng feature: làm gì, kiểm bằng gì</td></tr>
+    <tr><td><code>clean-state-checklist.md</code></td><td>Các ô tick trước khi báo xong: build, feature, phạm vi, chất lượng code, docs</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Mọi commit thuộc đúng <b>một feature</b>, message có feature ID. Đó là điểm khôi phục. Chỉ ghi <code>pass</code> sau khi đã kiểm (và review, nếu rủi ro cao).</li>
+    <li>Không đụng code ngoài phạm vi feature đang làm, trừ khi có blocker (phải ghi lý do).</li>
+    <li>Ba lớp ghi chép: <code>feature_list.json</code> (trạng thái), <code>claude-progress.md</code> (lịch sử), <code>session-handoff.md</code> (bàn giao).</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Thứ tự phụ thuộc giữa các feature. (AI đề xuất sơ đồ, bạn sửa)</li>
+      <li>Agent có được tự commit không? Quy tắc đặt tên branch và commit?</li>
+      <li>Checklist "trạng thái sạch" cần những mục riêng nào cho project này?</li>
+    </ol>
+  </div>
+  <details><summary>Template: mục chính sách trong AGENTS.md</summary>
+<div class="codewrap"><button class="copy">Copy</button><pre>
+## One-Feature-at-a-Time
+1. Chọn đúng MỘT feature "not-started" mà các phụ thuộc của nó đã "pass".
+2. Chỉ sửa code thuộc feature đó.
+3. Kiểm: `{{lệnh check}}` + {{cách kiểm hành vi}}.
+4. Commit: `{{prefix}}({{feature-id}}): {{mô tả}}`. Rủi ro cao thì review sau bước này; sửa finding thì commit thêm cùng ID.
+5. Qua cổng `done` (nếu có docs/WORKFLOW.md) rồi mới ghi `feature_list.json` (pass + evidence) và `claude-progress.md`, commit kèm cùng ID.
+6. Chỉ sau đó mới sang feature tiếp theo.
+
+### Phụ thuộc
+{{feature-a}} --> {{feature-b}} --> {{feature-c}}
+
+## Trước khi báo xong
+Kiểm mọi mục trong `clean-state-checklist.md`.
+</pre></div>
+  </details>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li>Ngắt agent giữa chừng → repo có tối đa một feature dở; <code>git log</code> mỗi commit ứng với đúng một feature ID.</li>
+    <li>Phiên sau làm tiếp đúng feature kế tiếp theo sơ đồ phụ thuộc.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Checklist bị tick sẵn hoặc tick mà không chạy lệnh.</li>
+      <li>Để cuối buổi mới kiểm một lượt, thay vì kiểm ngay sau từng feature.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ M4 ============================ -->
+<section id="m4" class="card">
+  <h2><span class="tag">M4 · Project 04</span>Quan sát lúc chạy và hàng rào kiến trúc</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Lỗi im lặng (không crash, dữ liệu sai) thì agent không thấy. Ranh giới kiến trúc chỉ là chữ, nên bị phá dần mà không ai biết.</div>
+    <div class="box"><b>Khi nào cần</b>Có xử lý dữ liệu nhiều bước, có ranh giới lớp quan trọng, hoặc đã từng gặp lỗi khó tìm.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <table>
+    <tr><td>Logger có cấu trúc (JSON: timestamp, level, service, message, data)</td><td>Agent đọc được app đang chạy thế nào</td></tr>
+    <tr><td><code>scripts/check-architecture.sh</code></td><td>Grep tìm import cấm, exit 1 khi có vi phạm</td></tr>
+    <tr><td>Mục Observability trong <code>AGENTS.md</code></td><td>Khi debug thì xem log nào, chỉ số nào</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Log <b>chỉ số chứng minh kết quả đúng</b>, không chỉ ghi "đã chạy". Ví dụ ở P04: log <code>totalChars</code> của các chunk làm lộ ngay lỗi chunk rỗng, còn <code>chunks.length</code> thì không.</li>
+    <li>Luật: baseline đang fail thì sửa trước, không làm chồng lên.</li>
+    <li>Luật: <b>không được tự đổi luật kiểm</b> (sửa test, nới ngưỡng) để cho qua.</li>
+    <li>Sửa lỗi phải có bằng chứng: tái hiện → nhìn log → sửa → chạy lại cho thấy log đã đúng.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Những luồng nào quan trọng cần log? Với mỗi luồng, <b>con số nào cho biết kết quả đúng</b>?</li>
+      <li>Log xuất ra đâu: console, file, Sentry, Datadog…? Có dữ liệu nhạy cảm cần che không?</li>
+      <li>Luật kiến trúc nào có thể kiểm bằng script (import cấm, thư mục cấm gọi nhau)?</li>
+      <li>Có lỗi nào đã biết để dùng làm ca thử cho log và script không?</li>
+    </ol>
+  </div>
+  <details><summary>Template: check-architecture.sh</summary>
+<div class="codewrap"><button class="copy">Copy</button><pre>
+#!/usr/bin/env bash
+# Kiểm ranh giới kiến trúc. Exit 0 = sạch, 1 = có vi phạm.
+set -euo pipefail
+V=0
+check() { # $1=thư mục  $2=regex cấm  $3=mô tả
+  while IFS= read -r f; do
+    if grep -qE "$2" "$f"; then echo "VIOLATION: $f -- $3"; V=$((V+1)); fi
+  done &lt; &lt;(find "$1" -type f \( -name '*.ts' -o -name '*.tsx' \) 2&gt;/dev/null)
+}
+check "{{thư_mục_ui}}"      "from ['\"](fs|path|electron)['\"]" "UI không được import Node/Electron"
+check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service không được import UI/IPC"
+# {{thêm luật đã xác nhận}}
+[ "$V" -eq 0 ] &amp;&amp; echo "PASS" || { echo "FAIL: $V vi phạm"; exit 1; }
+</pre></div>
+  </details>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li>Thêm một import cấm → script exit 1 → hoàn tác → exit 0.</li>
+    <li>Cài một lỗi giả (ví dụ trả về dữ liệu rỗng) → log cho thấy con số bất thường → hoàn tác.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Log nhiều nhưng sai chỉ số: chỉ đếm số lượng, không đo nội dung.</li>
+      <li>Regex trong script quá hẹp, không bao giờ khớp, nên luôn báo PASS.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ M5 ============================ -->
+<section id="m5" class="card">
+  <h2><span class="tag">M5 · Project 05</span>Luồng xử lý task: định cỡ, tách vai, cổng kiểm</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Agent nhận task là code ngay: đoán ý, sửa bug chưa tái hiện, tự làm tự chấm, báo xong sớm. Ngược lại, bắt mọi việc nhỏ đi đủ bước thì chậm và tốn token.</div>
+    <div class="box"><b>Khi nào cần</b>Mặc định cho mọi project mà agent sửa code. Việc nhỏ vẫn làm thẳng nhờ bước định cỡ. Chỉ bỏ khi repo không có code, hoặc đã có luồng riêng.</div>
+  </div>
+  <h3>Đường đi theo cỡ việc</h3>
+  <table>
+    <tr><th>Loại</th><th>Các bước</th></tr>
+    <tr><td><code>small</code></td><td>Làm thẳng, ghi lý do bỏ plan</td></tr>
+    <tr><td><code>feature</code></td><td>brief → plan → người dùng duyệt → code</td></tr>
+    <tr><td><code>bug</code></td><td>brief → tái hiện → "yes" thì sửa, "no" thì hỏi</td></tr>
+    <tr><td><code>refactor</code></td><td>brief → bổ sung check bảo vệ → sửa</td></tr>
+    <tr><td><code>operation</code></td><td>Xoá dữ liệu, migration production, deploy: ghi lệnh và cách khôi phục → reviewer → người dùng duyệt → mới chạy</td></tr>
+    <tr><td>rủi ro <code>high</code></td><td>Thêm reviewer độc lập. Không bao giờ là <code>small</code></td></tr>
+  </table>
+  <h3>File tạo ra</h3>
+  <p class="muted">Chép nguyên từ <code>~/.claude/skills/harness-init/templates/m5/</code>, chỉ thay chỗ {{…}}. Không viết lại bằng trí nhớ.</p>
+  <table>
+    <tr><th>File trong repo</th><th>Nguồn mẫu</th></tr>
+    <tr><td><code>docs/WORKFLOW.md</code>: luật định cỡ và chuyển bước</td><td><code>docs/WORKFLOW.md</code></td></tr>
+    <tr><td><code>.claude/agents/{planner,reproducer,implementer,reviewer}.md</code>, có sẵn <code>model</code> và <code>effort</code></td><td><code>agents/</code></td></tr>
+    <tr><td><code>scripts/task.sh</code>: mở task, kiểm trước khi code và trước khi báo xong</td><td><code>scripts/task.sh</code></td></tr>
+    <tr><td><code>scripts/guard-readonly.sh</code>: phát hiện agent chỉ-đọc đã sửa repo</td><td><code>scripts/guard-readonly.sh</code></td></tr>
+    <tr><td>Mục "Trước khi sửa code" trong <code>AGENTS.md</code></td><td><code>AGENTS-snippet.md</code></td></tr>
+    <tr><td>Dòng <code>.work/</code> trong <code>.gitignore</code></td><td>(thêm tay)</td></tr>
+  </table>
+  <h3>Model và effort theo bước</h3>
+  <table>
+    <tr><th>Vai</th><th>Model / effort</th><th>Vì sao</th></tr>
+    <tr><td>planner, reproducer, reviewer</td><td>opus / xhigh</td><td>Hiểu sai ở đây thì các bước sau sai theo</td></tr>
+    <tr><td>implementer</td><td>sonnet / medium</td><td>Đã có plan hoặc cách tái hiện</td></tr>
+    <tr><td>Tra cứu</td><td>agent Explore có sẵn</td><td>Không cần thêm vai</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Lời người dùng được chép <b>nguyên văn</b> và thắng mọi diễn giải.</li>
+    <li>Các vai trao đổi <b>qua file</b> trong <code>.work/&lt;id&gt;/</code>. Reviewer không đọc lời giải thích của người làm.</li>
+    <li>Lời duyệt gắn với đúng bản đã duyệt; plan đổi thì duyệt lại. Duyệt plan không phải duyệt push, merge hay deploy.</li>
+    <li>Việc không hoàn tác được phải review và duyệt <b>trước khi chạy</b>.</li>
+    <li>Tiêu chí viết thành câu đúng/sai được, không viết "UI đẹp".</li>
+    <li>Dừng khi một lần thử không cho thấy điều gì mới, và có số vòng review tối đa.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Vùng nào của project là rủi ro cao? (AI đề xuất từ code: dữ liệu người dùng, migration, đăng nhập, thanh toán, xoá, deploy…)</li>
+      <li>Lệnh check cho implementer là gì? (đề xuất: lệnh đã xác nhận ở M1)</li>
+      <li>Số vòng review tối đa? (đề xuất: 3)</li>
+      <li>Giữ model/effort mặc định ở bảng trên không?</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash ~/.claude/skills/harness-init/scripts/test-m5.sh</code> → exit 0. Script này thử hai script mẫu trong một repo tạm, gồm cả các lỗi cố ý.</li>
+    <li>Trong repo vừa init: <code>bash scripts/task.sh new thu feature</code> rồi <code>bash scripts/task.sh check thu build</code> → phải exit 1. Xong xoá <code>.work/thu</code>.</li>
+    <li>Agent mới chỉ được nói "đọc AGENTS.md", rồi hỏi 3 yêu cầu mẫu thuộc loại nào → trả lời đúng cả 3. Agent mới tạo có thể cần mở phiên mới mới gọi được.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Tưởng bỏ <code>Edit</code>/<code>Write</code> là chặn được agent sửa file. Còn <code>Bash</code> thì vẫn sửa được, nên phải chạy <code>guard-readonly.sh</code>.</li>
+      <li>Cho reviewer chạy với <code>isolation: worktree</code>: bản sao mặc định tách từ nhánh chính, không phải HEAD, nên thiếu đúng thay đổi cần đọc.</li>
+      <li>Coi lời khen hay việc chọn phương án là duyệt plan.</li>
+      <li>Xếp <code>small</code> vì yêu cầu nghe ngắn, trong khi nó đụng dữ liệu hoặc đổi luật.</li>
+      <li>Script chỉ kiểm file có đủ mục, không biết nội dung đúng hay bịa.</li>
+      <li>Repo đã có planner/generator/evaluator bản cũ: hỏi trước khi thay, không ghi đè.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ M6 ============================ -->
+<section id="m6" class="card">
+  <h2><span class="tag">M6 · Project 06</span>Chất lượng lâu dài: đo, dọn, chấm điểm</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Code chạy được nhưng chất lượng xuống dần: dữ liệu rác tích lại, không có con số, "ổn" chỉ là cảm giác.</div>
+    <div class="box"><b>Khi nào cần</b>Dự án sống lâu, nhiều phiên; có dữ liệu lưu trữ; có yêu cầu hiệu năng hoặc chất lượng đo được.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <table>
+    <tr><td><code>docs/RELIABILITY.md</code></td><td>Định dạng log, khi nào dùng level nào, service nào log gì</td></tr>
+    <tr><td><code>quality-document.md</code></td><td>Điểm theo từng mảng (build, test, docs…) kèm bằng chứng</td></tr>
+    <tr><td><code>scripts/benchmark.sh</code></td><td>Đo các luồng chính <b>bằng code thật của app</b>, có ngưỡng, exit 1 khi vượt ngưỡng</td></tr>
+    <tr><td><code>scripts/cleanup-scanner.sh</code></td><td>Tìm dữ liệu mồ côi hoặc lệch giữa các kho</td></tr>
+    <tr><td>Mục Clean State trong <code>AGENTS.md</code></td><td>Trước đợt test: quét → reset → checklist → benchmark</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Benchmark gọi <b>đúng code production</b>, không mô phỏng bằng <code>cp</code>/<code>grep</code>.</li>
+    <li>Mọi script kiểm đã được chạy thật và đã được thấy <b>báo FAIL</b> khi có lỗi cố ý.</li>
+    <li>Reset chỉ chạm vào dữ liệu test/dev, không bao giờ chạm dữ liệu thật.</li>
+    <li>Điểm trong quality doc phải trỏ tới lệnh đã chạy, không tự chấm.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Chỉ số chất lượng hoặc hiệu năng nào quan trọng? Ngưỡng của từng chỉ số? (Chưa có ngưỡng thì AI đề xuất, bạn duyệt)</li>
+      <li>Dữ liệu lưu ở đâu? Loại "rác" nào có thể xuất hiện?</li>
+      <li>Có môi trường hoặc thư mục dữ liệu riêng cho test để reset an toàn không?</li>
+      <li>Các mảng chấm điểm trong quality doc gồm những gì?</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li>Chạy <code>benchmark.sh</code> → exit 0 và in số liệu thật.</li>
+    <li>Cài lại một lỗi đã biết → benchmark exit 1. Nếu vẫn PASS thì benchmark vô dụng.</li>
+    <li>Tạo một file mồ côi → scanner báo ra và đếm đúng vào tổng số lỗi.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp (đã thấy thật ở solution của P06)</h3>
+    <ul>
+      <li><code>benchmark.sh</code> crash ở bước 1, vì bash không tính được số thập phân, trong khi quality doc vẫn ghi "All tasks complete".</li>
+      <li>Benchmark không gọi code app nào: lỗi chunk rỗng của P04 vẫn sẽ được báo PASS.</li>
+      <li>Scanner đếm lỗi trong subshell (<code>| while read</code>) nên mất số đếm, vẫn báo CLEAN.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ M7 ============================ -->
+<section id="m7" class="card">
+  <h2><span class="tag">M7 · Project 07</span>Vòng lặp tự chạy</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Bạn vẫn phải ngồi ra lệnh từng lần. Việc lặp lại hoặc định kỳ tốn thời gian canh chừng.</div>
+    <div class="box"><b>Khi nào cần</b>Việc có tiêu chí hoàn thành rõ và kiểm bằng máy được (coverage, lint, test), hoặc việc giám sát định kỳ. Cần có M1 và M5 trước.</div>
+  </div>
+  <h3>Ba kiểu vòng lặp</h3>
+  <table>
+    <tr><th>Kiểu</th><th>Dùng khi</th><th>Công cụ</th></tr>
+    <tr><td>Goal loop</td><td>Một mục tiêu: lặp tới khi đạt hoặc chạm điều kiện dừng</td><td><code>scripts/loop.sh</code> theo <code>docs/LOOP.md</code></td></tr>
+    <tr><td>Timer loop</td><td>Kiểm định kỳ: test hằng giờ, quét dependency…</td><td><code>/loop</code>, cron, CI schedule</td></tr>
+    <tr><td>Maker-checker</td><td>Người làm và người kiểm luân phiên, không cần bạn có mặt</td><td><code>implementer</code> làm, <code>loop.sh</code> chạy lệnh kiểm; vùng rủi ro cao thêm <code>reviewer</code></td></tr>
+  </table>
+  <h3>File tạo ra</h3>
+  <p class="muted">Chép nguyên từ <code>~/.claude/skills/harness-init/templates/m7/</code>. Không viết lại bằng trí nhớ.</p>
+  <table>
+    <tr><td><code>docs/LOOP.md</code></td><td>Cách mở, chạy từng vòng, khi nào dừng; việc định kỳ và việc song song</td></tr>
+    <tr><td><code>scripts/loop.sh</code></td><td>Tạo <code>goal.md</code>, giữ lời duyệt, tự chạy lệnh kiểm, ghi từng vòng, quyết định chạy tiếp hay dừng</td></tr>
+    <tr><td>Mục "Vòng lặp tự chạy" trong <code>AGENTS.md</code></td><td>Con trỏ tới <code>docs/LOOP.md</code> (nguồn: <code>AGENTS-snippet.md</code>)</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Dừng khi: đạt N lần liên tiếp, hết vòng, hết giờ, kẹt hai vòng liền, hoặc <b>một vòng không cho thấy điều gì mới</b>. Script không đo được chi phí; dùng số vòng để chặn.</li>
+    <li>Kết quả lấy từ <b>lệnh kiểm do script chạy</b>, không lấy từ lời báo của agent.</li>
+    <li>Mỗi vòng truyền lại điều đã học. Vòng đầu và vòng sau khi kẹt dùng opus/xhigh, còn lại sonnet/medium.</li>
+    <li>Danh sách hành động <b>phải dừng lại gọi người</b>: push, deploy, xoá dữ liệu, đổi schema, đổi config production.</li>
+    <li>Mỗi vòng để lại repo chạy được.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Giới hạn mặc định khi mở vòng lặp có hợp không? (đề xuất: 8 vòng, 120 phút, lệnh kiểm tối đa 10 phút). Mục tiêu và lệnh kiểm được hỏi khi mở từng vòng lặp.</li>
+      <li>Hành động nào bắt buộc dừng lại hỏi bạn?</li>
+      <li>Báo bạn qua đâu khi xong, khi kẹt, hoặc khi chạm giới hạn?</li>
+      <li>Với timer loop: khoảng cách giữa các lần chạy, và chạy trong bao lâu?</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash ~/.claude/skills/harness-init/scripts/test-m2m7.sh</code> → exit 0. Có đủ ca: đạt, hết vòng, hết giờ, kẹt, không học thêm gì, lệnh kiểm treo.</li>
+    <li>So với cách làm tay: số lần can thiệp, thời gian bạn bỏ ra, chất lượng (cùng một cách kiểm).</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Checker yếu: vòng lặp cho qua mọi thứ, chỉ là chạy sai nhanh hơn.</li>
+      <li>Lệnh kiểm đã xanh từ đầu, nên vòng lặp "đạt" mà chưa làm gì.</li>
+      <li>Agent viết lại điều cũ bằng chữ khác để qua luật "phải có điều mới". Script chỉ so chữ, không hiểu nghĩa.</li>
+      <li>Tự động hoá việc không đáng: thời gian xem lại kết quả lớn hơn thời gian tiết kiệm được.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ Tổng hợp ============================ -->
+<section id="cau-hoi" class="card">
+  <h2>Bộ câu hỏi xác nhận (tổng hợp)</h2>
+  <p class="muted">AI chỉ hỏi những câu thuộc module đã chọn và <b>không tự trả lời được từ repo</b>. Mỗi câu phải kèm một đề xuất mặc định để bạn chỉ cần trả lời "OK" hoặc sửa.</p>
+  <table>
+    <tr><th>Nhóm</th><th>Câu hỏi</th><th>Module</th></tr>
+    <tr><td>Lệnh</td><td>Cài đặt / check / lint / test / build / chạy app</td><td>M1</td></tr>
+    <tr><td>Kiến trúc</td><td>Các lớp, import cấm, luồng chính</td><td>M1, M2, M4</td></tr>
+    <tr><td>Phạm vi</td><td>Feature trong phạm vi, ngoài phạm vi, tiêu chí pass từng feature</td><td>M1, M3, M5</td></tr>
+    <tr><td>Bằng chứng</td><td>Thế nào là "app chạy được"; nguồn đối chiếu độc lập</td><td>M1, M6</td></tr>
+    <tr><td>Vùng cấm</td><td>File / thư mục / hành động không được tự làm</td><td>M1, M7</td></tr>
+    <tr><td>Phiên</td><td>Nhiều phiên / nhiều máy / nhiều agent? Lưu bàn giao ở đâu?</td><td>M2</td></tr>
+    <tr><td>Git</td><td>Được commit không? Quy tắc branch và commit</td><td>M3</td></tr>
+    <tr><td>Quan sát</td><td>Luồng cần log, con số chứng minh đúng, log xuất ra đâu</td><td>M4</td></tr>
+    <tr><td>Vai</td><td>Vùng rủi ro cao, lệnh check, số vòng review tối đa, model/effort</td><td>M5</td></tr>
+    <tr><td>Chất lượng</td><td>Chỉ số và ngưỡng, loại rác dữ liệu, môi trường để reset</td><td>M6</td></tr>
+    <tr><td>Vòng lặp</td><td>Điều kiện dừng, hành động phải gọi người, kênh báo, khoảng thời gian</td><td>M7</td></tr>
+  </table>
+</section>
+
+<section id="nghiem-thu" class="card">
+  <h2>Nghiệm thu harness</h2>
+  <p>AI phải báo bằng bảng <code>| điều kiện | bằng chứng (lệnh + kết quả) | ✅/❌ |</code>. Ít nhất phải có các dòng sau:</p>
+  <table>
+    <tr><th>Điều kiện</th><th>Cách kiểm</th></tr>
+    <tr><td>Mọi file được tạo đều thuộc module đã duyệt</td><td>Liệt kê file mới, đối chiếu với danh sách module</td></tr>
+    <tr><td>Không có placeholder <code>{{…}}</code> sót lại</td><td><code>grep -rn "{{" AGENTS.md docs/ *.md *.json scripts/</code> → không có kết quả</td></tr>
+    <tr><td>Thông tin riêng đều đã được xác nhận</td><td>Mỗi lệnh, ngưỡng, vùng cấm đều trỏ tới câu trả lời của bạn hoặc file:dòng trong repo</td></tr>
+    <tr><td><code>init.sh</code> pass trên repo sạch</td><td>Chạy, ghi exit code</td></tr>
+    <tr><td>Mọi lệnh kiểm biết báo FAIL</td><td>Cố tình gây lỗi → exit khác 0 → hoàn tác</td></tr>
+    <tr><td><code>feature_list.json</code> hợp lệ và chưa có đáp án</td><td>Parse được JSON; mọi status là <code>not-started</code></td></tr>
+    <tr><td>Thử một phiên mới</td><td>Agent mới chỉ được nói "đọc AGENTS.md rồi bắt đầu" → nêu đúng việc đầu tiên</td></tr>
+  </table>
+  <p class="muted" style="margin-top:14px">Nguồn: <code>github.com/walkinglabs/learn-harness-engineering</code>, Project 01–06 (starter/solution) và trang mô tả Project 07. Các lỗi ghi ở M6 là quan sát thực tế khi chạy <code>scripts/benchmark.sh</code> của solution P06, ngày 2026-12-18.</p>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  var MOD = {
+    M1: "M1 Nền tảng: AGENTS.md, CLAUDE.md (@AGENTS.md), docs/ARCHITECTURE.md, docs/PRODUCT.md, feature_list.json (not-started), init.sh",
+    M2: "M2 Bàn giao: chép từ ~/.claude/skills/harness-init/templates/m2/ gồm session-handoff.md, scripts/check-handoff.sh, mục Session Handoff trong AGENTS.md; thêm luồng từng bước trong ARCHITECTURE.md",
+    M3: "M3 Phạm vi: chính sách one-feature-at-a-time, sơ đồ phụ thuộc, commit theo feature, claude-progress.md, clean-state-checklist.md",
+    M4: "M4 Quan sát: logger có cấu trúc (log chỉ số chứng minh đúng), scripts/check-architecture.sh, luật 'baseline hỏng thì sửa trước' và 'không tự đổi luật kiểm'",
+    M5: "M5 Luồng task: chép từ ~/.claude/skills/harness-init/templates/m5/ gồm docs/WORKFLOW.md, .claude/agents/{planner,reproducer,implementer,reviewer}.md, scripts/task.sh, scripts/guard-readonly.sh, mục trong AGENTS.md, .work/ trong .gitignore",
+    M6: "M6 Chất lượng: docs/RELIABILITY.md, quality-document.md, scripts/benchmark.sh (gọi code thật), scripts/cleanup-scanner.sh, mục Clean State",
+    M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md"
+  };
+  function build(sel) {
+    var picked = sel.length
+      ? "Module tôi đã chọn trước (vẫn nói nếu bạn thấy thiếu hoặc thừa):\n" + sel.map(function (k) { return "- " + MOD[k]; }).join("\n")
+      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M7, mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
+    return [
+      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M7). Làm đúng các bước sau.",
+      "",
+      "BƯỚC 1. Đọc, CHƯA tạo hay sửa file nào.",
+      "Đọc: README, cấu trúc thư mục, file build/package, CI, docs hiện có, AGENTS.md/CLAUDE.md nếu đã có.",
+      "",
+      "BƯỚC 2. Tóm tắt những gì suy ra được.",
+      "Stack, lệnh cài/check/lint/test/build/chạy, các lớp kiến trúc, luồng chính. Mỗi điều kèm nguồn (file:dòng). Đánh dấu rõ điều nào là SUY ĐOÁN.",
+      "",
+      "BƯỚC 3. Module.",
+      picked,
+      "",
+      "BƯỚC 4. Hỏi tôi để xác nhận.",
+      "- Chỉ hỏi câu thuộc module đã chọn mà bạn KHÔNG tự trả lời được từ repo.",
+      "- Gom vào MỘT lượt, đánh số. Mỗi câu kèm đề xuất mặc định để tôi chỉ cần trả lời OK hoặc sửa.",
+      "- Bắt buộc phải hỏi nếu chưa rõ: tiêu chí pass của từng feature, ngoài phạm vi, vùng cấm đụng, bằng chứng 'app chạy được', ngưỡng số liệu.",
+      "- DỪNG lại chờ tôi trả lời.",
+      "",
+      "BƯỚC 5. Tạo file, sau khi tôi xác nhận.",
+      "- Chỉ tạo file của module đã duyệt. Nội dung chỉ chứa thông tin đã xác nhận hoặc đọc được từ repo.",
+      "- Không thêm luật chung chung. Mỗi dòng phải trả lời được: 'thiếu dòng này thì agent sẽ làm sai gì?'",
+      "- feature_list.json: mọi status là not-started, evidence và testedAt để trống.",
+      "- Repo đã có harness: chỉ bổ sung phần thiếu, không ghi đè. Thay đổi lớn thì hỏi trước.",
+      "",
+      "BƯỚC 6. Tự kiểm.",
+      "- Chạy init.sh trên repo hiện tại → ghi exit code.",
+      "- Với MỖI script kiểm: cố tình gây một lỗi, xác nhận script báo FAIL, rồi hoàn tác.",
+      "- grep không còn placeholder {{...}}; JSON parse được.",
+      "",
+      "BƯỚC 7. Báo cáo.",
+      "Bảng | điều kiện | bằng chứng (lệnh + kết quả) | ✅/❌ |. Còn mục ❌ hoặc chưa kiểm thì ghi đúng trạng thái đó.",
+      "Liệt kê các file đã tạo, và những câu hỏi còn để ngỏ."
+    ].join("\n");
+  }
+  var pre = document.getElementById("init-prompt");
+  var boxes = document.querySelectorAll("#picker input");
+  function refresh() {
+    var sel = [];
+    boxes.forEach(function (b) { if (b.checked) sel.push(b.value); });
+    pre.textContent = build(sel);
+  }
+  boxes.forEach(function (b) { b.addEventListener("change", refresh); });
+  refresh();
+
+  document.querySelectorAll(".copy").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.parentElement.querySelector("pre").textContent.replace(/^\n/, "");
+      function done(ok) { btn.textContent = ok ? "Đã copy" : "Chọn thủ công"; setTimeout(function () { btn.textContent = "Copy"; }, 1500); }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallback(text)); });
+      } else { done(fallback(text)); }
+    });
+  });
+  function fallback(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta); return ok;
+  }
+})();
+</script>
+</body>
+</html>

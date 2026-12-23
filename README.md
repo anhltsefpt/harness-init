@@ -1,0 +1,60 @@
+# harness-init
+
+Skill cho [Claude Code](https://claude.com/claude-code): dựng bộ **harness** cho một repo để agent làm việc dài hơi mà không lạc hướng. Harness gồm `AGENTS.md`, docs, `feature_list.json`, `init.sh`, luồng xử lý task, bàn giao phiên, script kiểm, subagent và vòng lặp tự chạy.
+
+Skill đọc repo trước, đề xuất module phù hợp, hỏi bạn xác nhận trong một lượt, rồi mới tạo file.
+
+> **English:** A Claude Code skill that sets up an agent harness for your repo: `AGENTS.md`, docs, feature list, task workflow, session handoff, check scripts, subagents and a goal loop. It reads the repo first and asks for confirmation before creating any file. The skill's content is in Vietnamese.
+
+## Cài đặt
+
+```bash
+git clone https://github.com/anhltsefpt/harness-init.git ~/.claude/skills/harness-init
+```
+
+Hãy cài đúng đường dẫn trên, vì skill gọi script theo đường dẫn này. Cần có `bash`, `git` và `python3`.
+
+Cập nhật:
+
+```bash
+git -C ~/.claude/skills/harness-init pull
+```
+
+## Sử dụng
+
+Mở Claude Code trong repo của bạn rồi gõ:
+
+```
+/harness-init
+```
+
+Hoặc nêu sẵn module: `/harness-init M1 M2 M5`.
+
+## Các module
+
+| Module | Nội dung | Khi nào cần |
+|---|---|---|
+| M1 · Nền tảng | Luật, docs, feature list, `init.sh` | Bất kỳ project nào agent làm hơn một task |
+| M2 · Bàn giao phiên | Làm tiếp sau khi ngắt | Việc kéo qua nhiều phiên, nhiều máy hoặc nhiều agent |
+| M3 · Phạm vi & tiếp nối | Từng feature một, progress, checklist | Nhiều feature phụ thuộc nhau, agent hay làm lan |
+| M4 · Quan sát & hàng rào | Log có cấu trúc, script kiểm kiến trúc | Có lỗi sai dữ liệu im lặng, ranh giới kiến trúc dễ bị phá |
+| M5 · Luồng task | Định cỡ, plan, tái hiện, review, cổng kiểm | Bất kỳ project nào agent sửa code |
+| M6 · Chất lượng lâu dài | Benchmark, cleanup, quality doc | Dự án sống lâu, cần theo dõi hiệu năng hoặc chất lượng |
+| M7 · Vòng lặp tự chạy | Mục tiêu, lệnh kiểm, tự biết dừng (cần M5) | Việc lặp lại hoặc định kỳ, không có người ngồi canh |
+
+Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module.
+
+## Kiểm thử
+
+```bash
+bash scripts/test-m5.sh
+bash scripts/test-m2m7.sh
+```
+
+Hai script chạy trong repo tạm, không đụng tới project của bạn.
+
+## Nguồn và license
+
+Dựa trên khóa học [learn-harness-engineering](https://github.com/walkinglabs/learn-harness-engineering) của WalkingLab (MIT).
+
+Phát hành theo [MIT License](LICENSE).

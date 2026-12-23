@@ -54,6 +54,7 @@ Màu trạng thái (tốt, cảnh báo, lỗi) chỉ dùng để báo trạng th
 `node scripts/design.mjs lint` đỏ khi file giao diện:
 - tự ghi màu, cỡ chữ, font, bo góc, hoặc khoảng cách không có trong theme;
 - import icon ngoài gói đã chốt; dùng emoji, icon sáo mòn, hoặc chuyển màu;
+- có nút bấm không ra gì (thiếu `onPress`);
 - theme có chữ nhỏ hơn 13, quá nhiều cỡ chữ hoặc kiểu bo góc.
 
 Cần ngoại lệ thì hỏi người dùng, rồi thêm vào `allow` trong `design.config.json`: `{"file": "…", "rule": "…", "why": "…"}`.

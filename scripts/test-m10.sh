@@ -57,6 +57,8 @@ bad "sáo mòn 'Sparkle'" "icon lấp lánh" 'import { Sparkle } from "phosphor-
 bad "sáo mòn 'RocketLaunch'" "icon sáo mòn, nhiều dòng" $'import {\n  House,\n  RocketLaunch,\n} from "phosphor-react-native";'
 bad "[emoji]" "emoji" 'const a = "Done 🎉";'
 bad "[gradient]" "chuyển màu" 'import { LinearGradient } from "expo-linear-gradient";'
+bad "<Button> bấm không ra gì" "nút không làm gì" $'const a = <Button\n  label="Buy" style={({ pressed }) => [pressed && 1]} />;'
+sed -i.b 's/$/ /' $H; printf 'const b = <Pressable style={({ p }) => [p]} onPress={() => go()} />; const c = <Pressable {...rest} />;\n' >> $H; expect 0 "" "nút có việc để làm" $D lint; mv $H.b $H
 mkdir -p src/lib; echo 'export const c = "#abcdef";' > src/lib/c.ts; expect 1 "src/lib/c.ts:1: [color]" "giấu màu ở file ngoài thư mục UI" $D lint; rm src/lib/c.ts
 echo 'const a = "#ffffff";' > src/app/home.test.tsx; expect 0 "" "bỏ qua test" $D lint; rm src/app/home.test.tsx
 theme "cỡ chữ 11 nhỏ hơn 13" "theme có chữ quá nhỏ" 's/fontSize: 13/fontSize: 11/'

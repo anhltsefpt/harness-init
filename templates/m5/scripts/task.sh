@@ -164,6 +164,12 @@ if [ "$ARG" = done ] && [ "$KIND" != small ]; then
   fi
 fi
 
+# Story: mỗi lúc một story, và mọi story đã làm phải còn chạy được. Repo không có story thì bỏ qua.
+if [ "$KIND" = feature ] && [ -f scripts/story.py ] && [ "$FAIL" -eq 0 ]; then
+  if [ "$ARG" = build ]; then S=start; else S=gate; fi
+  python3 scripts/story.py "$S" "$ID" || bad "story chưa đạt" "làm theo các dòng ngay trên"
+fi
+
 # Cổng thêm của module khác: mỗi file scripts/gates/*.sh nhận <id>, exit khác 0 là chưa đạt.
 if [ "$ARG" = done ] && [ "$KIND" != operation ]; then
   for g in scripts/gates/*.sh; do

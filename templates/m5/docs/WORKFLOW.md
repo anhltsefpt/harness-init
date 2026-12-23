@@ -21,6 +21,28 @@ Xét từ trên xuống, dừng ở dòng đầu tiên khớp. Không chắc th�
 
 Project có quy trình deploy riêng thì theo quy trình đó, không mở `operation`.
 
+## Story
+
+App hoặc tính năng mới có nhiều phần thì chia theo **việc người dùng làm trọn được**, không chia theo màn hình, tầng code hay file. Chia theo màn thì màn nào cũng đẹp mà nút bấm không dẫn tới đâu.
+
+**Viết danh sách** trong `feature_list.json`, xếp theo thứ tự làm. Mỗi story có:
+- `story`: "Tôi muốn … để …", lời của người dùng app.
+- `description`: thấy gì thì coi là xong, tính từ lúc mở app.
+- `check`: một lệnh đi hết việc đó như người dùng thật, bắt đầu từ lúc mở app. `{task}` được thay bằng id task. Ví dụ mobile: `node scripts/mobile.mjs run {task} e2e/story-cook.yaml`.
+
+Story quá lớn khi làm hơn một ngày hoặc `description` có hơn ba điều: tách thành hai việc nhỏ mà mỗi việc vẫn trọn. Story đầu tiên là đường ngắn nhất cho thấy app có ích.
+
+Đưa người dùng duyệt cả danh sách: `python3 scripts/story.py approve "<lời họ>"`.
+
+**Làm từng story**, task `feature` cùng id với story:
+1. Làm đủ giao diện, dữ liệu, lưu trữ cho story đó. Phần chưa tới lượt thì **không hiện ra**: không để nút bấm không ra gì.
+2. `python3 scripts/story.py verify <id>` chạy story này và mọi story trước. Story cũ đỏ là việc mới làm hỏng nó.
+3. Qua cổng `done`, rồi **dừng**. Nói người dùng mở app ở đâu và bấm những bước nào để tự thử.
+4. Họ đồng ý: `python3 scripts/story.py accept <id> "<lời họ>"`, rồi mới sang story sau. Họ chê thì sửa trong chính story đó.
+
+Người dùng cho làm liền nhiều story (ví dụ chạy qua đêm): `python3 scripts/story.py batch <số> "<lời họ>"`. Chỉ tính cho lần đó.
+Việc không thuộc story nào: ghi `story: không, <lý do>` trong `task.md`.
+
 ## 2. Mở task
 
 `bash scripts/task.sh new <id> <loại> [high]` tạo `.work/<id>/`. Có feature list thì dùng feature ID; bug của feature đó dùng `<feature-id>-<tên ngắn>`.

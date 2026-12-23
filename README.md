@@ -67,6 +67,7 @@ bash scripts/test-m2m7.sh
 bash scripts/test-m8.sh
 bash scripts/test-m9.sh
 bash scripts/test-m10.sh
+bash scripts/test-story.sh
 bash scripts/test-update.sh
 ```
 

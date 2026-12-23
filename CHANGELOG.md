@@ -4,6 +4,8 @@ Mỗi mục nêu: đổi gì, vì sao, và repo đã dựng harness cần làm g
 
 ## 2026-12-23
 
+- M5: làm theo story. `feature_list.json` chia theo việc người dùng làm trọn được; `scripts/story.py` giữ mỗi lúc một story, chạy lại mọi story cũ, và chờ người dùng bấm thử rồi mới cho làm tiếp. Vì sao: làm theo màn hình thì màn nào cũng qua cổng mà nút bấm không dẫn tới đâu. Repo đang có M5: chạy `/harness-init update`; chưa khai story thì mọi thứ như cũ.
+- M10: `design.mjs lint` chặn nút không có `onPress`.
 - Thêm M10, **chỉ cho app mobile mới**: người dùng chọn app mẫu và bản vẽ trước khi code; script chặn màu, cỡ chữ, bo góc, icon ngoài quy chuẩn; agent chỉ xem ảnh để thử màn có dễ hiểu không. Vì sao: người dùng thấy giao diện agent làm xấu và không đúng ý. App đã có harness: không cần làm gì.
 - M8: `mobile.mjs` tách hàm `changedApp` để M10 dùng; app chưa bán gì (`money: []`) thì `doctor` không đòi flow mua. `docs/MOBILE.md` thêm ba chỗ hay kẹt.
 - Thêm M9, **chỉ cho app mobile** lên App Store: kiểm bản Release, thử cài đè lên bản đang trên store, upload và gửi duyệt có người dùng duyệt từng bước, cấm OTA. Vì sao: bản cập nhật từng làm mất ảnh của người dùng, mà iOS không quay về bản cũ được.

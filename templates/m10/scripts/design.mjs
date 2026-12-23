@@ -10,7 +10,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { C, appHash, changedApp, config, die, finish, git, json, save, say, sha, task, under } from "./mobile.mjs";
 
-const RULES = ["color", "type", "radius", "space", "icon", "emoji", "gradient"];
+const RULES = ["color", "type", "radius", "space", "icon", "emoji", "gradient", "dead"];
 const ICON_PACKAGES = /^(lucide-react-native|@expo\/vector-icons|expo-symbols|phosphor-react-native|iconoir-react-native|react-native-vector-icons|react-native-heroicons|@react-native-vector-icons|@tabler\/icons|@hugeicons|@solar-icons|@iconify)/;
 const CLICHE = /\b(Sparkles?|Shooting\w*|Magic\w*|Wand\w*|Rocket\w*|Lightning\w*|Bolt|Zap|Robot)\w*\b/;
 let D;
@@ -57,6 +57,11 @@ function lint() {
     });
     scan("emoji", /\p{Extended_Pictographic}/gu, (m) => !/[©®™]/.test(m[0]) && `emoji '${m[0]}'`);
     scan("gradient", /\b(LinearGradient|RadialGradient|MeshGradient)\b|(linear|radial)-gradient\(/g, (m) => `chuyển màu '${m[0]}'`);
+    for (const m of s.matchAll(/<(Pressable|Button|Touchable\w+)\b/g)) {
+      let i = m.index + m[0].length, depth = 0; // tới dấu '>' đóng thẻ mở, bỏ qua '=>' nằm trong {…}
+      for (; i < s.length && (depth || s[i] !== ">"); i++) depth += s[i] === "{" ? 1 : s[i] === "}" ? -1 : 0;
+      if (!/\bonPress|\bonLongPress|\{\.\.\./.test(s.slice(m.index, i))) hit("dead", m.index, `<${m[1]}> bấm không ra gì; làm nốt hoặc bỏ đi`);
+    }
   }
   return [...new Set(bad)];
 }

@@ -38,7 +38,7 @@ Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu
 - M2, M5, M7, M8, M9, M10: chép nguyên file từ `templates/<module>/` (`docs/`, `scripts/`, `e2e/` vào thư mục cùng tên; `agents/` vào `.claude/agents/`; `AGENTS-snippet.md` thành một mục trong `AGENTS.md`; file còn lại vào gốc project), chỉ thay các chỗ `{{…}}` và ngày. M5, M7 thêm `.work/` vào `.gitignore`. M7 và M8 cần M5; M9 và M10 cần M8. M10: làm bước "Chọn hướng" trong `docs/DESIGN.md` với người dùng trước, rồi mới điền file. `settings-snippet.json` của M9: gộp vào `.claude/settings.json`, không chép. File cùng tên đã có thì hỏi trước.
 - Module khác: lấy template trong section module rồi điền bằng thông tin đã xác nhận hoặc đọc được từ repo. Không tự bịa.
 - Bỏ luật chung chung. Dòng nào cũng phải trả lời được: "thiếu dòng này thì agent sẽ làm sai gì?"
-- `feature_list.json`: mọi status là `not-started`, `evidence` và `testedAt` để trống.
+- `feature_list.json`: chia theo story, tức việc người dùng làm trọn được, không theo màn hình hay tầng code. Mọi status là `not-started`, `evidence` và `testedAt` để trống. Người dùng xác nhận danh sách xong thì chạy `python3 scripts/story.py approve "<lời họ>"`.
 - Repo đã có harness: chỉ bổ sung phần thiếu, không ghi đè. Thay đổi lớn thì hỏi trước.
 - `CLAUDE.md` chỉ gồm `@AGENTS.md` cộng lệnh nhanh, không chép lại nội dung.
 - Cuối cùng chạy `~/.claude/skills/harness-init/scripts/update.py stamp` ở gốc project để ghi `.harness-version`. File này phải được commit, vì lần update sau so từ mốc đó.
@@ -46,7 +46,7 @@ Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu
 **6. Tự kiểm.**
 - `bash init.sh` → ghi exit code.
 - Với MỖI script kiểm (init.sh, check-architecture.sh, benchmark.sh, cleanup-scanner.sh…): cố tình gây một lỗi, xác nhận script exit khác 0, rồi hoàn tác. Script chưa từng thấy báo FAIL thì coi như chưa kiểm.
-- Có M5: chạy `~/.claude/skills/harness-init/scripts/test-m5.sh`; có M2 hoặc M7: chạy `test-m2m7.sh`; có M8: `test-m8.sh`; có M9: `test-m9.sh`; có M10: `test-m10.sh`, cùng thư mục (thử script mẫu trong repo tạm, chạy song song được).
+- Có M5: chạy `~/.claude/skills/harness-init/scripts/test-m5.sh` và `test-story.sh`; có M2 hoặc M7: chạy `test-m2m7.sh`; có M8: `test-m8.sh`; có M9: `test-m9.sh`; có M10: `test-m10.sh`, cùng thư mục (thử script mẫu trong repo tạm, chạy song song được).
 - Làm theo mục "Kiểm module hoạt động" của từng module đã chọn.
 - `~/.claude/skills/harness-init/scripts/check-harness.sh` (chạy ở gốc project; harness đang dùng thì thêm `--in-use`) → kiểm placeholder, JSON, status, `@AGENTS.md`, `set -euo pipefail`, đủ file M2/M5/M7/M8/M9/M10, quyền và model/effort của agent.
 
@@ -72,4 +72,4 @@ Chạy ở gốc project, `U=~/.claude/skills/harness-init/scripts/update.py`.
 Chỉ đưa vào thứ dùng được cho nhiều repo và gắn với một lỗi đã gặp thật; thứ riêng của một project thì để trong `AGENTS.md` của project đó.
 Sửa đúng nguồn: M2, M5, M7, M8, M9, M10 ở `templates/`; nội dung module ở `playbook.html`; quy trình ở file này. Lỗi của script thì thêm ca test trước khi sửa. Ghi một dòng vào `CHANGELOG.md`, rồi commit: project chỉ nhận được thay đổi đã commit. Không viết lại lịch sử git, vì `.harness-version` trỏ tới commit.
 Muốn đổi tên hoặc thêm section thì giữ nguyên dạng `<section id="...">…</section>`, vì `section.sh` dựa vào dấu này.
-Sửa `templates/` thì chạy lại `scripts/test-m5.sh` và `scripts/test-m2m7.sh`. Sửa `templates/m5` hoặc `templates/m8` thì chạy thêm `scripts/test-m8.sh`, `scripts/test-m9.sh` và `scripts/test-m10.sh`; sửa `templates/m9` hoặc `templates/m10` thì chạy script test cùng tên. Sửa `update.py` thì chạy `scripts/test-update.sh`.
+Sửa `templates/` thì chạy lại `scripts/test-m5.sh`, `scripts/test-story.sh` và `scripts/test-m2m7.sh`. Sửa `templates/m5` hoặc `templates/m8` thì chạy thêm `scripts/test-m8.sh`, `scripts/test-m9.sh` và `scripts/test-m10.sh`; sửa `templates/m9` hoặc `templates/m10` thì chạy script test cùng tên. Sửa `update.py` thì chạy `scripts/test-update.sh`.

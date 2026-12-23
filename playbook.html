@@ -180,7 +180,7 @@
     <tr><td><code>CLAUDE.md</code></td><td>Chỉ gồm <code>@AGENTS.md</code> và lệnh nhanh, không lặp lại nội dung</td></tr>
     <tr><td><code>docs/ARCHITECTURE.md</code></td><td>Các lớp, ai được gọi ai, luồng dữ liệu chính</td></tr>
     <tr><td><code>docs/PRODUCT.md</code></td><td>Feature cần có, hành vi người dùng thấy, <b>những gì không làm</b></td></tr>
-    <tr><td><code>feature_list.json</code></td><td>Danh sách feature: <code>status</code> / <code>evidence</code> / <code>testedAt</code></td></tr>
+    <tr><td><code>feature_list.json</code></td><td>Danh sách story theo thứ tự làm: việc người dùng làm trọn được, điều kiện xong, lệnh kiểm; kèm <code>status</code> / <code>evidence</code> / <code>testedAt</code></td></tr>
     <tr><td><code>init.sh</code></td><td>Một lệnh chứng minh repo ở trạng thái tốt (cài đặt → kiểm type → build → test)</td></tr>
   </table>
   <h3>Yêu cầu tối thiểu</h3>
@@ -196,7 +196,7 @@
     <ol>
       <li>Lệnh cài đặt / kiểm type / lint / test / build / chạy app là gì? (AI đề xuất từ package.json, Makefile…, bạn xác nhận)</li>
       <li>Kiến trúc có những lớp nào? Lớp nào <b>cấm</b> import lớp nào?</li>
-      <li>Danh sách feature trong phạm vi lần này, và với mỗi feature: <b>quan sát được điều gì thì coi là pass?</b></li>
+      <li>Danh sách story trong phạm vi lần này, theo thứ tự làm, mỗi story là một việc người dùng làm trọn được: thấy gì thì coi là pass, lệnh nào đi hết việc đó? (AI đề xuất danh sách, bạn sửa)</li>
       <li>Những gì nằm ngoài phạm vi?</li>
       <li>Bằng chứng "app chạy được" là gì: URL, màn hình simulator, output CLI, ảnh chụp?</li>
       <li>File hoặc thư mục nào agent <b>không được đụng</b> (config production, migration, secrets…)?</li>
@@ -244,7 +244,9 @@ Một feature chỉ "done" khi:
     {
       "id": "{{kebab-id}}",
       "name": "{{Tên}}",
-      "description": "{{điều kiện quan sát được, ví dụ: bấm Import chọn .md → tài liệu hiện trong danh sách}}",
+      "story": "{{Tôi muốn … để …}}",
+      "description": "{{điều kiện quan sát được tính từ lúc mở app, ví dụ: bấm Import chọn .md → tài liệu hiện trong danh sách}}",
+      "check": "{{lệnh đi hết story từ đầu tới cuối, exit 0 là được}}",
       "status": "not-started",
       "evidence": "",
       "testedAt": ""
@@ -359,7 +361,7 @@ echo "=== Init OK ==="
 2. Chỉ sửa code thuộc feature đó.
 3. Kiểm: `{{lệnh check}}` + {{cách kiểm hành vi}}.
 4. Commit: `{{prefix}}({{feature-id}}): {{mô tả}}`. Rủi ro cao thì review sau bước này; sửa finding thì commit thêm cùng ID.
-5. Qua cổng `done` (nếu có docs/WORKFLOW.md) rồi mới ghi `feature_list.json` (pass + evidence) và `claude-progress.md`, commit kèm cùng ID.
+5. Qua cổng `done` (nếu có docs/WORKFLOW.md) rồi mới ghi `feature_list.json` (pass + evidence; story thì `story.py accept` tự ghi sau khi người dùng bấm thử) và `claude-progress.md`, commit kèm cùng ID.
 6. Chỉ sau đó mới sang feature tiếp theo.
 
 ### Phụ thuộc
@@ -464,6 +466,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     <tr><th>File trong repo</th><th>Nguồn mẫu</th></tr>
     <tr><td><code>docs/WORKFLOW.md</code>: luật định cỡ và chuyển bước</td><td><code>docs/WORKFLOW.md</code></td></tr>
     <tr><td><code>.claude/agents/{planner,reproducer,implementer,reviewer}.md</code>, có sẵn <code>model</code> và <code>effort</code></td><td><code>agents/</code></td></tr>
+    <tr><td><code>scripts/story.py</code>: mỗi lúc một story, chạy lại story cũ, chờ người dùng bấm thử</td><td><code>scripts/story.py</code></td></tr>
     <tr><td><code>scripts/task.sh</code>: mở task, kiểm trước khi code và trước khi báo xong</td><td><code>scripts/task.sh</code></td></tr>
     <tr><td><code>scripts/guard-readonly.sh</code>: phát hiện agent chỉ-đọc đã sửa repo</td><td><code>scripts/guard-readonly.sh</code></td></tr>
     <tr><td>Mục "Trước khi sửa code" trong <code>AGENTS.md</code></td><td><code>AGENTS-snippet.md</code></td></tr>
@@ -816,7 +819,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     M2: "M2 Bàn giao: chép từ ~/.claude/skills/harness-init/templates/m2/ gồm session-handoff.md, scripts/check-handoff.sh, mục Session Handoff trong AGENTS.md; thêm luồng từng bước trong ARCHITECTURE.md",
     M3: "M3 Phạm vi: chính sách one-feature-at-a-time, sơ đồ phụ thuộc, commit theo feature, claude-progress.md, clean-state-checklist.md",
     M4: "M4 Quan sát: logger có cấu trúc (log chỉ số chứng minh đúng), scripts/check-architecture.sh, luật 'baseline hỏng thì sửa trước' và 'không tự đổi luật kiểm'",
-    M5: "M5 Luồng task: chép từ ~/.claude/skills/harness-init/templates/m5/ gồm docs/WORKFLOW.md, .claude/agents/{planner,reproducer,implementer,reviewer}.md, scripts/task.sh, scripts/guard-readonly.sh, mục trong AGENTS.md, .work/ trong .gitignore",
+    M5: "M5 Luồng task: chép từ ~/.claude/skills/harness-init/templates/m5/ gồm docs/WORKFLOW.md, .claude/agents/{planner,reproducer,implementer,reviewer}.md, scripts/task.sh, scripts/story.py, scripts/guard-readonly.sh, mục trong AGENTS.md, .work/ trong .gitignore",
     M6: "M6 Chất lượng: docs/RELIABILITY.md, quality-document.md, scripts/benchmark.sh (gọi code thật), scripts/cleanup-scanner.sh, mục Clean State",
     M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md",
     M8: "M8 Mobile, CHỈ cho app Expo iOS, repo khác thì báo tôi và bỏ qua (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md",

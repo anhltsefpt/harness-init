@@ -27,8 +27,10 @@ if os.environ["MODE"]=="new":
     badf=[f.get("id","?") for f in fs if f.get("status")!="not-started" or f.get("evidence") or f.get("testedAt")]
     why="harness mới phải not-started, evidence và testedAt trống (đang dùng thì chạy --in-use): "
 else:
-    badf=[f.get("id","?") for f in fs if f.get("status") not in ("not-started","fail","pass") or (f.get("status")=="pass" and not (f.get("evidence") and f.get("testedAt")))]
+    badf=[f.get("id","?") for f in fs if f.get("status") not in ("not-started","doing","fail","pass") or (f.get("status")=="pass" and not (f.get("evidence") and f.get("testedAt")))]
     why="status sai, hoặc pass mà thiếu evidence/testedAt: "
+nocheck=[f.get("id","?") for f in fs if f.get("story") and not (f.get("description") and f.get("check"))]
+if nocheck: badf,why=nocheck,"story thiếu description hoặc check: "
 print("BAD "+why+",".join(badf) if badf else "OK %d"%len(fs))
 PY
 )
@@ -53,7 +55,7 @@ fi
 
 # 6. M5: đủ file, agent chỉ-đọc không có Edit/Write, có model và effort
 if [ -f docs/WORKFLOW.md ] || [ -f scripts/task.sh ]; then
-  for f in docs/WORKFLOW.md scripts/task.sh scripts/guard-readonly.sh; do
+  for f in docs/WORKFLOW.md scripts/task.sh scripts/story.py scripts/guard-readonly.sh; do
     [ -f "$f" ] && ok "có $f" || bad "thiếu $f (chép từ templates/m5/)"
   done
   for a in planner reproducer implementer reviewer; do

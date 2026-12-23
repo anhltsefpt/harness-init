@@ -79,7 +79,7 @@ function appConfig() {
   return { version: c.version, build: String(c.ios?.buildNumber ?? ""), bundleId: c.ios?.bundleIdentifier, tablet: !!c.ios?.supportsTablet };
 }
 /** Đổi các file này không làm app khác đi. Mọi file khác đổi thì phải build lại. */
-const SAME = ["e2e", "docs", "*.md", "scripts/mobile.mjs", "scripts/release.mjs", "mobile.config.json", "release.config.json"];
+const SAME = ["e2e", "docs", "*.md", ".claude", ".harness-version", "scripts/mobile.mjs", "scripts/release.mjs", "mobile.config.json", "release.config.json"];
 /** Bản Release chạy được trên simulator, lưu theo commit để lần sau dùng lại. */
 function simApp(commit, d, extra = {}) {
   const vars = { ...R.simEnv, ...extra }, env = sha(JSON.stringify([vars, R.buildSim])), dir = path.join(STORE, "apps", `${commit.slice(0, 12)}-${env.slice(0, 6)}`), old = json(`${dir}/meta.json`, {});

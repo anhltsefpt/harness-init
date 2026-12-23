@@ -37,6 +37,7 @@ Người dùng vắng mặt thì dừng ở bản vẽ và làm việc khác. Kh
 Ghi vào `plan.md`: người dùng vào màn này để làm **một** việc gì, và nút chính là nút nào.
 - Một nút chính, thấy được mà không phải cuộn, kể cả trên máy nhỏ. Nút ghi đúng điều sẽ xảy ra.
 - Chữ ngắn, dễ hiểu. Câu nào bỏ đi mà người dùng vẫn hiểu thì bỏ.
+- Nút phụ chia bậc theo độ cần: lối thoát ("Not now") là chữ màu chủ đạo ngay dưới nút chính; việc hiếm dùng (Restore, Terms) là chữ nhỏ màu nhạt dưới cùng. Không xếp chúng ngang hàng, cùng cỡ với nội dung.
 - Vùng bấm từ 44 điểm. Bàn phím không che thứ cần xem.
 
 ## Dấu hiệu "AI làm"

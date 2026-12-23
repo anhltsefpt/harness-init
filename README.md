@@ -1,10 +1,10 @@
 # harness-init
 
+Tiếng Việt | [English](README.en.md)
+
 Skill cho [Claude Code](https://claude.com/claude-code): dựng bộ **harness** cho một repo để agent làm việc dài hơi mà không lạc hướng. Harness gồm `AGENTS.md`, docs, `feature_list.json`, `init.sh`, luồng xử lý task, bàn giao phiên, script kiểm, subagent và vòng lặp tự chạy.
 
 Skill đọc repo trước, đề xuất module phù hợp, hỏi bạn xác nhận trong một lượt, rồi mới tạo file.
-
-> **English:** A Claude Code skill that sets up an agent harness for your repo: `AGENTS.md`, docs, feature list, task workflow, session handoff, check scripts, subagents and a goal loop. It reads the repo first and asks for confirmation before creating any file. The skill's content is in Vietnamese.
 
 ## Cài đặt
 

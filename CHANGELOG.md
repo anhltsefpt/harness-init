@@ -2,6 +2,11 @@
 
 Mỗi mục nêu: đổi gì, vì sao, và repo đã dựng harness cần làm gì. Bản mới nhất ở trên.
 
+## 2026-12-24
+
+- M10: storyboard. Task `feature` không qua cổng `build` khi người dùng chưa duyệt storyboard cả luồng (`design.mjs board`), và script soát khung cụt đường hoặc thiếu. Vì sao: chỉ duyệt từng màn thì agent tự thêm màn mở đầu, màn kết và lối vào mà người dùng không biết. Repo đang có M10: chạy `/harness-init update`; task đang làm dở phải có storyboard thì mới báo xong được.
+- M5: `task.sh check <id> build` của task `feature` chạy mọi script trong `scripts/gates/build/`. Không có thư mục này thì như cũ.
+
 ## 2026-12-23
 
 - M5: làm theo story. `feature_list.json` chia theo việc người dùng làm trọn được; `scripts/story.py` giữ mỗi lúc một story, chạy lại mọi story cũ, và chờ người dùng bấm thử rồi mới cho làm tiếp. Vì sao: làm theo màn hình thì màn nào cũng qua cổng mà nút bấm không dẫn tới đâu. Repo đang có M5: chạy `/harness-init update`; chưa khai story thì mọi thứ như cũ.

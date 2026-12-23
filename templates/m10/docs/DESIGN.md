@@ -22,10 +22,24 @@ Giá trị chính xác nằm trong file theme, không chép lại ở đây.
 4. **Tự xem ảnh chụp bản vẽ và sửa** trước khi đưa: chữ chạm mép, nút chìm vào ảnh, ảnh lặp lại.
 5. Người dùng chọn xong thì điền mục trên và file theme.
 
+## Storyboard (trước khi code mỗi tính năng)
+Bản vẽ từng màn không cho thấy thiếu màn nào và bấm xong thì đi đâu. Vì vậy, duyệt cả luồng trước, rồi mới vẽ kỹ từng màn.
+
+1. **Viết danh sách khung bằng chữ** trước: tên khung, người dùng làm gì, đi tới khung nào. Đưa họ sửa; sửa chữ rẻ hơn sửa hình.
+2. **Vẽ mọi khung lên một trang** `design/storyboard/<tên>.html`, xếp theo thứ tự đi, có mũi tên, ghi nút nào dẫn tới đâu. Màn đã có thì dùng ảnh app thật. Màn mới vẽ phác là đủ.
+3. Phải có khung cho: lối vào tính năng, lần đầu dùng, làm sai hoặc lỗi, kết thúc, và chỗ quay về. Khung nào không cần thì nói với họ là bỏ và vì sao.
+4. Mỗi khung là một thẻ có `data-frame`. Script báo đỏ khi có khung cụt đường, khung mồ côi, hoặc nút dẫn tới khung không có:
+   `<figure data-frame="play" data-to="result home">`; khung mà luồng dừng ở đó thì ghi `data-end`.
+5. Họ duyệt: `node scripts/design.mjs board <id> <file> "<lời họ>"`. Chưa có dòng này thì `task.sh check <id> build` không cho code.
+
+Một storyboard dùng được cho nhiều story. Không có màn mới và không đổi luồng thì `noboard <id> "<vì sao>"`.
+**Đang code mà thấy cần thêm khung:** dừng, thêm vào storyboard, cho họ xem, chạy `board` lại. Không tự thêm màn rồi báo sau.
+
 ## Khi nào phải hỏi người dùng
 
 | Việc | Phải làm |
 |---|---|
+| Tính năng mới, hoặc đổi luồng đi | Duyệt storyboard trước, theo mục trên |
 | Sửa nhỏ trên màn có sẵn (`small`) | Tự làm. Gửi ảnh trước và sau |
 | Màn mới, hoặc đổi bố cục | Vẽ 2–3 phương án, người dùng chọn: `node scripts/design.mjs pick <id> <file bản vẽ> "<lời họ>"`. Rồi mới code |
 | Như trên, ở màn quan trọng | Thêm: gửi ảnh app thật, họ đồng ý: `node scripts/design.mjs accept <id> "<lời họ>"` |

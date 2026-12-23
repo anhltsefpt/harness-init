@@ -55,7 +55,7 @@ Hoặc nêu sẵn module: `/harness-init M1 M2 M5`.
 | M7 · Vòng lặp tự chạy | Mục tiêu, lệnh kiểm, tự biết dừng (cần M5) | Việc lặp lại hoặc định kỳ, không có người ngồi canh |
 | M8 · **Chỉ cho mobile** | Chạy app thật trên simulator, ảnh hai máy, flow Maestro, so event, 5 tình huống mua (cần M5) | Chỉ app mobile Expo chạy trên iOS. Backend, web: bỏ qua |
 | M9 · **Chỉ cho mobile** | Phát hành App Store: thử nâng cấp không mất dữ liệu, TestFlight, gửi duyệt, phát hành dần (cần M8) | Chỉ app mobile Expo iOS trên App Store. Backend, web: bỏ qua |
-| M10 · **Chỉ cho app mobile mới** | Design: người dùng chọn mẫu và bản vẽ trước khi code, script giữ màu, chữ, icon đúng quy chuẩn, agent xem lần đầu (cần M8) | App Expo iOS mới bắt đầu làm giao diện. App cũ, backend, web: bỏ qua |
+| M10 · **Chỉ cho app mobile mới** | Design: người dùng duyệt storyboard, chọn mẫu và bản vẽ trước khi code, script giữ màu, chữ, icon đúng quy chuẩn, agent xem lần đầu (cần M8) | App Expo iOS mới bắt đầu làm giao diện. App cũ, backend, web: bỏ qua |
 
 Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module.
 

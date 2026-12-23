@@ -14,7 +14,7 @@ set_() { awk -v k="$2:" -v v="$3" 'index($0,k)==1 {print k " " v; next} {print}'
 
 cd "$P" || exit 2; git init -q .; git config user.email t@example.invalid; git config user.name t; git config commit.gpgsign false
 mkdir -p docs scripts/gates e2e src/app src/components design
-cp "$T"/m5/docs/* "$T"/m8/docs/MOBILE.md "$T"/m10/docs/DESIGN.md docs/; cp "$T"/m5/scripts/* "$T"/m8/scripts/mobile.mjs "$T"/m10/scripts/design.mjs scripts/; cp "$T"/m10/scripts/gates/* scripts/gates/
+cp "$T"/m5/docs/* "$T"/m8/docs/MOBILE.md "$T"/m10/docs/DESIGN.md docs/; cp "$T"/m5/scripts/* "$T"/m8/scripts/mobile.mjs "$T"/m10/scripts/design.mjs scripts/; cp -R "$T"/m10/scripts/gates/. scripts/gates/
 echo '.work/' > .gitignore; echo '{"events":{}}' > docs/events.json; echo x > e2e/smoke.yaml; echo '<p>A</p>' > design/a.html
 echo '{"bundleId":"x.y","devices":{"main":"A","small":"B"},"build":"true","app":["src"],"ui":["src/app","src/components"],"money":["src/pay"],"smoke":"e2e/smoke.yaml","events":"docs/events.json"}' > mobile.config.json
 conf() { echo '{"theme":"src/theme.ts","screens":["src/app"],"critical":["src/app/home.tsx"],"iconPackage":"phosphor-react-native","allow":['"${1:-}"']}' > design.config.json; }
@@ -109,13 +109,44 @@ echo '<p>B</p>' > design/a.html; expect 1 "đã đổi hoặc mất" "bản vẽ
 echo '// c' >> $H; expect 1 "người dùng chưa đồng ý" "sửa code sau khi được đồng ý" $S check b1 done
 expect 1 "chưa có ảnh" "accept bằng ảnh cũ" $D accept b1 "ok"
 
+echo "--- storyboard"
+feat() { $S new "$1" feature >/dev/null; for h in "Lời người dùng" "Xong khi" "Pre-flight"; do put ".work/$1/task.md" "$h" x; done; echo plan > ".work/$1/plan.md"; $S approve "$1" "làm đi" >/dev/null
+  for h in "Kiểm chứng" "Đã tự quyết" "Chưa làm"; do put ".work/$1/report.md" "$h" x; done; }
+board() { printf '%s\n' "$@" > design/board.html; }
+OK1='<figure data-frame="home" data-to="play">' OK2='<figure class="x" data-to="result home" data-frame="play">' OK3="<figure data-frame='result' data-end>"
+git checkout -q . ; feat f1
+expect 1 "chưa có storyboard" "tính năng chưa có storyboard thì chưa được code" $S check f1 build
+[ ! -f .work/f1/base.md ]; expect 0 "" "bị chặn thì chưa ghi mốc bắt đầu" test $? -eq 0
+board "$OK1" "$OK2" "$OK3"
+expect 2 "không thấy storyboard" "board file không có" $D board f1 design/khong.html "ok"
+expect 2 "thiếu lời" "board không có lời người dùng" $D board f1 design/board.html " "
+board '<p>chỉ có chữ</p>'; expect 1 "chưa có khung nào" "storyboard không có khung" $D board f1 design/board.html "ok"
+board "$OK1" "$OK2"; expect 1 "'play' dẫn tới 'result' nhưng không có khung này" "nút dẫn tới khung không có" $D board f1 design/board.html "ok"
+board "$OK1" "$OK2" '<figure data-frame="result">'; expect 1 "'result' không dẫn tới đâu" "khung cụt đường" $D board f1 design/board.html "ok"
+board "$OK1" "$OK2" "$OK3" '<figure data-frame="paywall" data-end>'; expect 1 "không khung nào dẫn tới 'paywall'" "khung mồ côi" $D board f1 design/board.html "ok"
+board "$OK1" "$OK2" "$OK3" '<figure data-frame="play" data-end>'; expect 1 "trùng tên" "hai khung trùng tên" $D board f1 design/board.html "ok"
+board "<!-- $OK1 -->" "$OK2"; expect 1 "không có khung này" "khung trong comment không tính" $D board f1 design/board.html "ok"
+board "$OK1" "$OK2" "$OK3"; expect 0 "3 khung" "storyboard đủ" $D board f1 design/board.html "ok, vẽ đúng rồi"
+expect 0 PASS "có storyboard thì được code" $S check f1 build
+echo '<!-- thêm -->' >> design/board.html; expect 1 "đã đổi hoặc mất" "storyboard đổi sau khi duyệt" $S check f1 build
+echo '// d' >> $H; $D pick f1 design/a.html "chọn A" >/dev/null; shoot f1; answer f1 "không"; $D look f1 >/dev/null; $D accept f1 "ok" >/dev/null
+expect 1 "storyboard design/board.html đã đổi" "lúc báo xong vẫn kiểm storyboard" $S check f1 done
+$D board f1 design/board.html "ok bản mới" >/dev/null; expect 0 PASS "duyệt lại thì xong" $S check f1 done
+feat f2; expect 2 "thiếu lời" "bỏ storyboard không lý do" $D noboard f2 " "
+expect 0 "Đã ghi" "bỏ storyboard có lý do" $D noboard f2 "chỉ thêm một dòng ở trang chính"
+expect 0 PASS "không cần storyboard" $S check f2 build
+echo 'export default 1;' > src/app/new.tsx; expect 1 "màn mới (src/app/new.tsx) nhưng không có storyboard" "noboard không che được màn mới" $D gate f2; rm src/app/new.tsx
+big b2; expect 0 PASS "refactor không cần storyboard" $S check b2 build
+git checkout -q .
+
 echo "--- check-harness"
-cp "$T"/m8/scripts/gates/* scripts/gates/; mkdir -p .claude/agents; cp "$T"/m5/agents/* "$T"/m10/agents/* .claude/agents/; sed -i.b 's/{{[^}]*}}/x/g' .claude/agents/*.md docs/*.md; rm -f .claude/agents/*.b docs/*.b
+cp -R "$T"/m8/scripts/gates/. scripts/gates/; mkdir -p .claude/agents; cp "$T"/m5/agents/* "$T"/m10/agents/* .claude/agents/; sed -i.b 's/{{[^}]*}}/x/g' .claude/agents/*.md docs/*.md; rm -f .claude/agents/*.b docs/*.b
 { cat "$T/m5/AGENTS-snippet.md"; echo; cat "$T/m8/AGENTS-snippet.md"; echo; cat "$T/m10/AGENTS-snippet.md"; } > AGENTS.md
 C="bash $K/scripts/check-harness.sh"
 expect 0 PASS "harness có M5, M8, M10" $C
 mv .claude/agents/first-look.md k; expect 1 "first-look.md" "thiếu agent" $C; mv k .claude/agents/first-look.md
 sed -i.b 's/^tools: Read$/tools: Read, Bash/' .claude/agents/first-look.md; expect 1 "chỉ được có Read" "first-look đọc được code" $C; mv .claude/agents/first-look.md.b .claude/agents/first-look.md
 mv scripts/gates/design.sh k; expect 1 "thiếu scripts/gates/design.sh" "thiếu cổng" $C; mv k scripts/gates/design.sh
+mv scripts/gates/build/storyboard.sh k; expect 1 "thiếu scripts/gates/build/storyboard.sh" "thiếu cổng storyboard" $C; mv k scripts/gates/build/storyboard.sh
 cp "$T/m10/docs/DESIGN.md" docs/; expect 1 "DESIGN.md" "DESIGN.md chưa điền" $C
 echo "---"; [ $F -eq 0 ] && echo "PASS: $N ca" || { echo "FAIL: $F/$N ca"; exit 1; }

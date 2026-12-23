@@ -737,6 +737,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     <tr><td><code>docs/DESIGN.md</code></td><td>Hướng của app, cách chọn hướng, khi nào phải hỏi người dùng, dấu hiệu "AI làm"</td></tr>
     <tr><td><code>scripts/design.mjs</code></td><td>Chặn giá trị ngoài theme; ghi lời người dùng chọn bản vẽ và đồng ý với ảnh app thật</td></tr>
     <tr><td><code>scripts/gates/design.sh</code></td><td>Điểm nối: <code>task.sh check &lt;id&gt; done</code> tự gọi</td></tr>
+    <tr><td><code>scripts/gates/build/storyboard.sh</code></td><td>Điểm nối: <code>task.sh check &lt;id&gt; build</code> tự gọi, chặn code khi chưa có storyboard được duyệt</td></tr>
     <tr><td><code>design.config.json</code></td><td>File theme, thư mục màn hình, màn quan trọng, gói icon, ngoại lệ</td></tr>
     <tr><td><code>.claude/agents/first-look.md</code></td><td>Người dùng lần đầu: chỉ xem ảnh, nói màn để làm gì và chỗ nào khó hiểu</td></tr>
     <tr><td>Mục "Design" trong <code>AGENTS.md</code></td><td>Con trỏ tới <code>docs/DESIGN.md</code> (nguồn: <code>AGENTS-snippet.md</code>)</td></tr>
@@ -764,6 +765,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
   <div class="pit"><h3>Lỗi hay gặp</h3>
     <ul>
       <li>Chép màu và font từ một app mẫu rồi coi là xong. Người dùng chưa chọn thì vẫn thấy xấu.</li>
+      <li>Duyệt từng màn mà không duyệt cả luồng: agent tự thêm màn mở đầu, màn kết và lối vào, người dùng chỉ biết sau khi code xong.</li>
       <li>Ba hướng chỉ khác màu, nên người dùng không có gì để chọn.</li>
       <li>Kể cho <code>first-look</code> nghe màn đó để làm gì, nên lúc nào nó cũng trả lời đúng. Tên file ảnh cũng làm lộ.</li>
       <li>Chọn bộ icon rồi mới biết nó thiếu icon cơ bản.</li>
@@ -824,7 +826,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md",
     M8: "M8 Mobile, CHỈ cho app Expo iOS, repo khác thì báo tôi và bỏ qua (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md",
     M9: "M9 Phát hành mobile, CHỈ cho app Expo iOS trên App Store, repo khác thì báo tôi và bỏ qua (cần M5 và M8): chép từ ~/.claude/skills/harness-init/templates/m9/ gồm docs/RELEASE.md, scripts/release.mjs, release.config.json, e2e/release/, store-assets/release-notes.json, mục trong AGENTS.md; gộp settings-snippet.json vào .claude/settings.json",
-    M10: "M10 Design, CHỈ cho app mobile Expo iOS mới, repo khác hoặc app đã có nhiều màn thì báo tôi và bỏ qua (cần M5 và M8): làm bước Chọn hướng với tôi trước, rồi chép từ ~/.claude/skills/harness-init/templates/m10/ gồm docs/DESIGN.md, scripts/design.mjs, scripts/gates/design.sh, design.config.json, .claude/agents/first-look.md, mục trong AGENTS.md"
+    M10: "M10 Design, CHỈ cho app mobile Expo iOS mới, repo khác hoặc app đã có nhiều màn thì báo tôi và bỏ qua (cần M5 và M8): làm bước Chọn hướng với tôi trước, rồi chép từ ~/.claude/skills/harness-init/templates/m10/ gồm docs/DESIGN.md, scripts/design.mjs, scripts/gates/design.sh, scripts/gates/build/storyboard.sh, design.config.json, .claude/agents/first-look.md, mục trong AGENTS.md"
   };
   function build(sel) {
     var picked = sel.length

@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Giữ giao diện đúng quy chuẩn và đúng bản người dùng đã chọn, theo docs/DESIGN.md. Exit 0 = được; 1 = còn thiếu; 2 = gọi sai.
 //   design.mjs lint                              kiểm màu, chữ, bo góc, khoảng cách, icon trong mọi file giao diện
+//   design.mjs board <id> <storyboard> "<lời họ>"  người dùng đã duyệt storyboard: đủ khung, bấm gì đi đâu
+//   design.mjs noboard <id> "<vì sao>"           tính năng không có màn mới và không đổi luồng
+//   design.mjs start <id>                        đã có storyboard chưa (task.sh check <id> build tự gọi)
 //   design.mjs pick <id> <bản vẽ> "<lời họ>"     người dùng đã chọn phương án trong file bản vẽ
 //   design.mjs same <id> "<vì sao>"              việc lớn nhưng bố cục giữ nguyên
 //   design.mjs look <id>                         first-look đã xem ảnh hiện tại và hiểu đúng (.work/<id>/look.md)
@@ -84,6 +87,44 @@ function look(t) {
   put(t, "look", { hash: appHash(), sha: sha(s) });
 }
 
+// ---- storyboard
+/** Khung: thẻ có data-frame="tên" và data-to="khung kế, khung kế khác", hoặc data-end nếu dừng ở đó. Khung đầu tiên là chỗ bắt đầu. */
+function frames(f) {
+  const s = fs.readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, ""), list = [], bad = [];
+  for (const [tag] of s.matchAll(/<\w+\b[^>]*\bdata-frame\s*=[^>]*>/g)) {
+    const at = (n) => tag.match(new RegExp(`\\b${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`))?.slice(1).find((x) => x !== undefined)?.trim() ?? "";
+    list.push({ name: at("data-frame"), to: at("data-to").split(/[\s,]+/).filter(Boolean), end: /\bdata-end\b/.test(tag) });
+  }
+  if (!list.length) return { list, bad: ["chưa có khung nào"] };
+  const names = list.map((x) => x.name), into = new Set(list.flatMap((x) => x.to.filter((n) => n !== x.name)));
+  if (names.includes("")) bad.push("có khung chưa đặt tên");
+  for (const n of new Set(names.filter((x, i) => names.indexOf(x) !== i))) bad.push(`trùng tên khung '${n}'`);
+  list.forEach((x, i) => {
+    for (const n of x.to) if (!names.includes(n)) bad.push(`'${x.name}' dẫn tới '${n}' nhưng không có khung này`);
+    if (!x.to.length && !x.end) bad.push(`'${x.name}' không dẫn tới đâu`);
+    if (i && !into.has(x.name)) bad.push(`không khung nào dẫn tới '${x.name}'`);
+  });
+  return { list, bad };
+}
+function board(t, f, said) {
+  const w = words(said);
+  if (!fs.existsSync(f) || !fs.statSync(f).isFile()) die(`không thấy storyboard '${f}'`, "ghi đường dẫn file tính từ gốc project", 2);
+  const { list, bad } = frames(f);
+  if (bad.length) die(`storyboard: ${bad.join("; ")}`, "sửa storyboard, cho người dùng xem lại; cách ghi khung ở mục Storyboard của docs/DESIGN.md");
+  put(t, "board", { file: f, sha: sha(fs.readFileSync(f)), frames: list.map((x) => x.name), words: w });
+  say(`   ${list.length} khung: ${list.map((x) => x.name).join(", ")}`);
+}
+function boardProblem(t) {
+  const d = json(file(t), {}), b = d.board;
+  if (b) return fs.existsSync(b.file) && sha(fs.readFileSync(b.file)) === b.sha ? null : [`storyboard ${b.file} đã đổi hoặc mất sau khi người dùng duyệt`, "cho họ xem phần đổi, rồi chạy board lại"];
+  return d.noboard ? null : ["chưa có storyboard người dùng duyệt", `vẽ đủ khung của luồng, đưa họ xem, rồi: node scripts/design.mjs board ${t.id} <storyboard> "<lời họ>"; không có màn mới và không đổi luồng thì: noboard ${t.id} "<vì sao>"`];
+}
+function start(t) {
+  const p = t.kind === "feature" && boardProblem(t);
+  if (!p) return say("✅ design: được bắt đầu code");
+  say(`❌ design: ${p[0]}`); say(`   → ${p[1]}`); finish(1);
+}
+
 // ---- cổng
 function gate(t) {
   const ui = changedApp(t).filter((f) => under(f, C.ui) || f === D.theme), bad = [];
@@ -97,6 +138,9 @@ function gate(t) {
   if (t.kind === "small") {
     if (fresh.length) bad.push([`màn mới (${fresh.join(", ")}) không phải việc small`, "mở task feature, vẽ phương án cho người dùng chọn"]);
   } else {
+    const p = t.kind === "feature" && boardProblem(t);
+    if (p) bad.push(p);
+    else if (t.kind === "feature" && !d.board && fresh.length) bad.push([`có màn mới (${fresh.join(", ")}) nhưng không có storyboard`, "vẽ storyboard cho người dùng duyệt, rồi chạy board"]);
     const picked = d.pick && fs.existsSync(d.pick.mockup) && sha(fs.readFileSync(d.pick.mockup)) === d.pick.sha;
     if (d.pick && !picked) bad.push([`bản vẽ ${d.pick.mockup} đã đổi hoặc mất sau khi người dùng chọn`, "cho họ xem lại rồi chạy pick lại"]);
     else if (!picked && (fresh.length || !d.same)) bad.push([fresh.length ? `màn mới (${fresh.join(", ")}) chưa có phương án người dùng chọn` : "đổi giao diện nhưng chưa có phương án người dùng chọn", `node scripts/design.mjs pick ${t.id} <bản vẽ> "<lời họ>"${fresh.length ? "" : `; bố cục giữ nguyên thì: same ${t.id} "<vì sao>"`}`]);
@@ -112,8 +156,8 @@ function gate(t) {
   finish(1);
 }
 
-const [cmd, ...a] = process.argv.slice(2), arity = { lint: 0, pick: 3, same: 2, look: 1, accept: 2, gate: 1 };
-if (!(cmd in arity) || a.length !== arity[cmd]) { console.error(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 8).map((l) => l.slice(3)).join("\n")); process.exit(2); }
+const [cmd, ...a] = process.argv.slice(2), arity = { lint: 0, board: 3, noboard: 2, start: 1, pick: 3, same: 2, look: 1, accept: 2, gate: 1 };
+if (!(cmd in arity) || a.length !== arity[cmd]) { console.error(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 11).map((l) => l.slice(3)).join("\n")); process.exit(2); }
 config(); designConfig();
 if (cmd === "lint") {
   const bad = lint(); for (const b of bad) say(`❌ ${b}`);
@@ -122,6 +166,9 @@ if (cmd === "lint") {
 } else {
   const t = task(a[0]);
   if (cmd === "gate") gate(t);
+  else if (cmd === "start") start(t);
+  else if (cmd === "board") board(t, a[1], a[2]);
+  else if (cmd === "noboard") put(t, "noboard", { words: words(a[1]) });
   else if (cmd === "look") look(t);
   else if (cmd === "same") put(t, "same", { words: words(a[1]) });
   else if (cmd === "accept") { const w = words(a[1]); needShots(t); put(t, "accept", { words: w, hash: appHash() }); }

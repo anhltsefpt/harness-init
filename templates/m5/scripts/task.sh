@@ -164,6 +164,14 @@ if [ "$ARG" = done ] && [ "$KIND" != small ]; then
   fi
 fi
 
+# Cổng trước khi viết code, của module khác: mỗi file scripts/gates/build/*.sh nhận <id>. Chỉ cho feature.
+if [ "$KIND" = feature ] && [ "$ARG" = build ]; then
+  for g in scripts/gates/build/*.sh; do
+    [ -f "$g" ] || continue
+    bash "$g" "$ID" || bad "$g chưa đạt" "làm theo các dòng ngay trên"
+  done
+fi
+
 # Story: mỗi lúc một story, và mọi story đã làm phải còn chạy được. Repo không có story thì bỏ qua.
 if [ "$KIND" = feature ] && [ -f scripts/story.py ] && [ "$FAIL" -eq 0 ]; then
   if [ "$ARG" = build ]; then S=start; else S=gate; fi

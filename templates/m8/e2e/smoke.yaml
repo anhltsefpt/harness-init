@@ -1,0 +1,8 @@
+# Smoke: cài mới, mở app, đi qua các tab chính. scripts/mobile.mjs chạy flow này cho mọi thay đổi code app.
+appId: ${APP_ID}
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil:
+    visible: { id: "{{testID_MÀN_ĐẦU}}" }
+    timeout: 60000
+# {{Vào app, rồi với mỗi tab chính: tapOn tab, extendedWaitUntil thấy testID của màn hình đó}}

@@ -1,0 +1,20 @@
+{
+  "bundleId": "{{BUNDLE_ID}}",
+  "devices": { "main": "iPhone 16 Pro", "small": "iPhone SE (3rd generation)" },
+  "port": 8081,
+  "env": { "{{BIẾN_CỦA_BẢN_DEV: ví dụ EXPO_NO_DOTENV}}": "1" },
+  "build": "npx expo prebuild --platform ios --clean --no-install && (cd ios && pod install) && npx expo run:ios --no-install --no-bundler --device \"$UDID\"",
+  "app": ["src", "assets", "app.json", "package.json", "package-lock.json"],
+  "ui": ["src/app", "src/components"],
+  "money": ["{{FILE_PAYWALL_VÀ_QUYỀN_PREMIUM}}"],
+  "smoke": "e2e/smoke.yaml",
+  "purchaseFlows": {
+    "success": "e2e/purchase-success.yaml",
+    "cancel": "e2e/purchase-cancel.yaml",
+    "error": "e2e/purchase-error.yaml",
+    "restore": "e2e/purchase-restore.yaml",
+    "expired": "e2e/purchase-expired.yaml"
+  },
+  "events": "docs/events.json",
+  "ignoreErrors": []
+}

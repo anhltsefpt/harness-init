@@ -1,0 +1,9 @@
+{
+  "events": {
+    "{{tên_event}}": { "props": ["{{thuộc_tính_bắt_buộc}}"], "funnel": true }
+  },
+  "flows": {
+    "e2e/smoke.yaml": {},
+    "e2e/purchase-success.yaml": { "{{event_mua_xong}}": 1 }
+  }
+}

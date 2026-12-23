@@ -66,6 +66,9 @@ expect 1 "verified" "small chưa kiểm" $S check s1 done
 set_ .work/s1/task.md verified "mở màn Cài đặt, thấy Xong"
 expect 0 "1" "small chỉ tạo 1 file" bash -c 'ls .work/s1 | wc -l'
 expect 0 PASS "small chỉ cần 3 dòng" $S check s1 done
+mkdir -p scripts/gates; printf 'echo "cổng nhận $1"; exit 1\n' > scripts/gates/x.sh
+expect 1 "cổng nhận s1" "cổng thêm chưa đạt" $S check s1 done
+echo 'exit 0' > scripts/gates/x.sh; expect 0 PASS "cổng thêm đạt" $S check s1 done; rm -r scripts/gates
 expect 0 "" "xong thì có dấu done" test -f .work/s1/done.md
 $S check s1 done >/dev/null; $S check f1 done >/dev/null; $S check f1 build >/dev/null; expect 1 "" "mở lại task thì mất dấu done" test -f .work/f1/done.md
 set_ .work/s1/task.md risk high; expect 1 "small" "small bị đổi thành rủi ro cao" $S check s1 done

@@ -91,6 +91,7 @@
   <a href="#m5">M5 · Luồng task (P05)</a>
   <a href="#m6">M6 · Chất lượng lâu dài (P06)</a>
   <a href="#m7">M7 · Vòng lặp tự chạy (P07)</a>
+  <a href="#m8">M8 · Mobile (Expo, iOS)</a>
   <div class="grp">Tổng hợp</div>
   <a href="#cau-hoi">Bộ câu hỏi xác nhận</a>
   <a href="#nghiem-thu">Nghiệm thu harness</a>
@@ -139,6 +140,7 @@
     <tr><td>Bất kỳ project nào agent sửa code (mặc định, tự định cỡ)</td><td>M5</td></tr>
     <tr><td>Dự án sống lâu; có dữ liệu có thể thành rác; cần chỉ số hiệu năng hoặc chất lượng</td><td>M6</td></tr>
     <tr><td>Việc lặp lại hoặc định kỳ, muốn agent tự chạy mà không có người ngồi canh</td><td>M7</td></tr>
+    <tr><td>App Expo chạy trên iOS; agent hay báo xong khi app chưa chạy thật</td><td>M8</td></tr>
   </table>
   <div class="picker" id="picker">
     <label><input type="checkbox" value="M1"><span><b>M1 · Nền tảng</b><small>Luật, docs, feature list, init.sh</small></span></label>
@@ -148,6 +150,7 @@
     <label><input type="checkbox" value="M5"><span><b>M5 · Luồng task</b><small>Định cỡ, plan, tái hiện, review, cổng kiểm</small></span></label>
     <label><input type="checkbox" value="M6"><span><b>M6 · Chất lượng lâu dài</b><small>Benchmark, cleanup, quality doc</small></span></label>
     <label><input type="checkbox" value="M7"><span><b>M7 · Vòng lặp tự chạy</b><small>Mục tiêu, lệnh kiểm, tự biết dừng</small></span></label>
+    <label><input type="checkbox" value="M8"><span><b>M8 · Mobile</b><small>Expo iOS: chạy app thật, ảnh, Maestro, event</small></span></label>
   </div>
 </section>
 
@@ -602,6 +605,60 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
   </div>
 </section>
 
+<!-- ============================ M8 ============================ -->
+<section id="m8" class="card">
+  <h2><span class="tag">M8 · Mobile</span>Làm app hằng ngày (Expo, iOS)</h2>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Typecheck và lint xanh, agent báo xong, nhưng mở simulator thì crash, vỡ layout, bàn phím che nút, paywall hoặc event sai mà không ai biết.</div>
+    <div class="box"><b>Khi nào cần</b>Repo là app Expo chạy trên iOS. Cần có M5, vì M8 chặn ở cổng <code>done</code> của M5.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <p class="muted">Chép nguyên từ <code>~/.claude/skills/harness-init/templates/m8/</code>, chỉ thay chỗ {{…}}. Không viết lại bằng trí nhớ.</p>
+  <table>
+    <tr><td><code>docs/MOBILE.md</code></td><td>Luật Expo, loại thay đổi nào cần bằng chứng gì, cách viết flow, event, mua hàng</td></tr>
+    <tr><td><code>scripts/mobile.mjs</code></td><td>Build khi phần native đổi, mở Metro, chạy flow Maestro, chụp ảnh hai máy, so event, bắt lỗi JS, giữ bằng chứng gắn với bản code</td></tr>
+    <tr><td><code>scripts/gates/mobile.sh</code></td><td>Điểm nối: <code>task.sh check &lt;id&gt; done</code> tự gọi</td></tr>
+    <tr><td><code>mobile.config.json</code></td><td>Bundle ID, hai máy, lệnh build, đường dẫn app, UI và tiền, 5 flow mua hàng</td></tr>
+    <tr><td><code>docs/events.json</code></td><td>Danh sách event chuẩn, thuộc tính bắt buộc, số lần bắn trong từng flow</td></tr>
+    <tr><td><code>e2e/smoke.yaml</code></td><td>Mở app từ bản cài mới, đi qua các tab chính</td></tr>
+    <tr><td>Mục "Mobile" trong <code>AGENTS.md</code></td><td>Con trỏ tới <code>docs/MOBILE.md</code> (nguồn: <code>AGENTS-snippet.md</code>)</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Có sẵn Xcode, simulator, Maestro, Node 22 trở lên.</li>
+    <li>App đánh dấu các màn chính bằng <code>testID</code>. Thiếu thì thêm ở các màn mà smoke đi qua.</li>
+    <li>Hàm gửi event in thêm một dòng <code>[event] {"name":"…","props":{…}}</code>, chỉ ở dev build.</li>
+    <li>App có mua hàng: dev build có cửa hàng giả hoặc cửa hàng thử trả được thành công, huỷ, lỗi. Nó <b>chỉ thay lời gọi tới store</b>; các bước sau phải là code thật. Nó phải tự tắt ở bản Release.</li>
+    <li>Sửa code app để thêm những thứ trên thì hỏi trước.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Máy chính và máy nhỏ có hợp không? (đề xuất: iPhone cỡ thường mới nhất đang có, và iPhone SE)</li>
+      <li>Smoke phải đi qua những màn nào? (đề xuất: màn đầu và mọi tab)</li>
+      <li>File nào tính là "tiền"? (đề xuất từ code: paywall, quyền premium, lớp gọi RevenueCat)</li>
+      <li>Event nào thuộc phễu chính? (đề xuất: xong onboarding, xem paywall, bắt đầu mua, mua xong, restore, hành động cốt lõi)</li>
+      <li>App chưa có cửa hàng giả hoặc log event: có cho thêm vào code app không?</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash ~/.claude/skills/harness-init/scripts/test-m8.sh</code> → exit 0. Script này dùng simulator giả, nên chưa thay được bước dưới.</li>
+    <li>Trên app thật: <code>doctor</code>, <code>build</code>, <code>smoke</code> và 5 flow mua đều exit 0.</li>
+    <li>Cài từng lỗi vào app thật, mỗi lỗi phải làm flow đỏ, rồi hoàn tác: một tab crash; bấm huỷ mà vẫn mở khoá; event bắn hai lần; lỗi JS không làm hỏng màn hình.</li>
+    <li>Mở ảnh ra xem: thấy trọn màn hình, không bị banner của Metro che.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp (đã thấy khi dựng cho Sugar Peek)</h3>
+    <ul>
+      <li>Cửa hàng giả mở khoá thẳng, bỏ qua code mua thật: flow xanh mà không chứng minh gì.</li>
+      <li>Đặt <code>CI=1</code> khi mở Metro: Metro ngừng theo dõi file, app chạy code cũ.</li>
+      <li>Ghi file vào repo ngay trước khi chụp: banner "Refreshing..." che đầu màn hình.</li>
+      <li>XCTest quay video mỗi lần Maestro chạy và không tự xoá, tốn hàng chục GB. Script đã tự dọn.</li>
+      <li>Chưa thử với app có <code>expo-dev-client</code>: app mở ra màn chọn server trước, nên flow cần thêm bước mở link dev.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ============================ Tổng hợp ============================ -->
 <section id="cau-hoi" class="card">
   <h2>Bộ câu hỏi xác nhận (tổng hợp)</h2>
@@ -619,6 +676,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     <tr><td>Vai</td><td>Vùng rủi ro cao, lệnh check, số vòng review tối đa, model/effort</td><td>M5</td></tr>
     <tr><td>Chất lượng</td><td>Chỉ số và ngưỡng, loại rác dữ liệu, môi trường để reset</td><td>M6</td></tr>
     <tr><td>Vòng lặp</td><td>Điều kiện dừng, hành động phải gọi người, kênh báo, khoảng thời gian</td><td>M7</td></tr>
+    <tr><td>Mobile</td><td>Hai máy kiểm, màn smoke đi qua, file tiền, event phễu, có cho thêm cửa hàng giả không</td><td>M8</td></tr>
   </table>
 </section>
 
@@ -649,14 +707,15 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     M4: "M4 Quan sát: logger có cấu trúc (log chỉ số chứng minh đúng), scripts/check-architecture.sh, luật 'baseline hỏng thì sửa trước' và 'không tự đổi luật kiểm'",
     M5: "M5 Luồng task: chép từ ~/.claude/skills/harness-init/templates/m5/ gồm docs/WORKFLOW.md, .claude/agents/{planner,reproducer,implementer,reviewer}.md, scripts/task.sh, scripts/guard-readonly.sh, mục trong AGENTS.md, .work/ trong .gitignore",
     M6: "M6 Chất lượng: docs/RELIABILITY.md, quality-document.md, scripts/benchmark.sh (gọi code thật), scripts/cleanup-scanner.sh, mục Clean State",
-    M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md"
+    M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md",
+    M8: "M8 Mobile Expo iOS (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md"
   };
   function build(sel) {
     var picked = sel.length
       ? "Module tôi đã chọn trước (vẫn nói nếu bạn thấy thiếu hoặc thừa):\n" + sel.map(function (k) { return "- " + MOD[k]; }).join("\n")
-      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M7, mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
+      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M8, mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
     return [
-      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M7). Làm đúng các bước sau.",
+      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M8). Làm đúng các bước sau.",
       "",
       "BƯỚC 1. Đọc, CHƯA tạo hay sửa file nào.",
       "Đọc: README, cấu trúc thư mục, file build/package, CI, docs hiện có, AGENTS.md/CLAUDE.md nếu đã có.",

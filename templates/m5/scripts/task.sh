@@ -27,7 +27,7 @@ if [ "$CMD" = new ]; then
   [ ! -e "$D" ] || { echo "$D đã có. Làm tiếp task đó, hoặc dùng id khác, ví dụ: $ID-2" >&2; exit 1; }
   mkdir -p "$D"
   if [ "$ARG" = small ]; then
-    printf 'kind: small\nrisk: normal\nskip_plan_because: \nverified: \n\n## Lời người dùng\n' > "$D/task.md"
+    printf 'kind: small\nrisk: normal\nskip_plan_because: \nverified: \nbase: %s\n\n## Lời người dùng\n' "$(git rev-parse --verify -q HEAD || true)" > "$D/task.md"
     echo "Đã tạo $D/task.md"; exit 0
   fi
   {
@@ -162,6 +162,14 @@ if [ "$ARG" = done ] && [ "$KIND" != small ]; then
     DIRTY=$(git status --porcelain -- :/ "${RECORDS[@]}")
     [ -z "$DIRTY" ] || bad "còn thay đổi chưa commit, reviewer chưa đọc phần này: $(printf '%s\n' "$DIRTY" | head -10 | cut -c4- | tr '\n' ' ')" "file của task này thì commit rồi cho review phần chênh; file của việc khác thì KHÔNG bỏ hay commit hộ, hỏi người dùng"
   fi
+fi
+
+# Cổng thêm của module khác: mỗi file scripts/gates/*.sh nhận <id>, exit khác 0 là chưa đạt.
+if [ "$ARG" = done ] && [ "$KIND" != operation ]; then
+  for g in scripts/gates/*.sh; do
+    [ -f "$g" ] || continue
+    bash "$g" "$ID" || bad "$g chưa đạt" "làm theo các dòng ngay trên"
+  done
 fi
 
 if [ "$FAIL" -eq 0 ]; then

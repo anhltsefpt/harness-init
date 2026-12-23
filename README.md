@@ -12,7 +12,7 @@ Skill đọc repo trước, đề xuất module phù hợp, hỏi bạn xác nh�
 git clone https://github.com/anhltsefpt/harness-init.git ~/.claude/skills/harness-init
 ```
 
-Hãy cài đúng đường dẫn trên, vì skill gọi script theo đường dẫn này. Cần có `bash`, `git` và `python3`.
+Hãy cài đúng đường dẫn trên, vì skill gọi script theo đường dẫn này. Cần có `bash`, `git` và `python3`. M8 cần thêm Xcode, Maestro và Node 22 trở lên.
 
 ## Cập nhật
 
@@ -28,7 +28,7 @@ Rồi đưa bản mới vào từng repo đã dựng harness. Mở Claude Code t
 /harness-init update
 ```
 
-Skill so bản repo đang dùng (ghi trong `.harness-version`) với bản mới, cho bạn xem trước, rồi trộn phần mới vào và giữ chỗ bạn đã tùy biến. Chỗ nào xung đột thì để nguyên và báo lại. Việc trộn tự động áp dụng cho M2, M5, M7; các module khác cần đọc diff và sửa tay.
+Skill so bản repo đang dùng (ghi trong `.harness-version`) với bản mới, cho bạn xem trước, rồi trộn phần mới vào và giữ chỗ bạn đã tùy biến. Chỗ nào xung đột thì để nguyên và báo lại. Việc trộn tự động áp dụng cho M2, M5, M7, M8; các module khác cần đọc diff và sửa tay.
 
 Xem thay đổi của từng bản trong [CHANGELOG.md](CHANGELOG.md).
 
@@ -53,6 +53,7 @@ Hoặc nêu sẵn module: `/harness-init M1 M2 M5`.
 | M5 · Luồng task | Định cỡ, plan, tái hiện, review, cổng kiểm | Bất kỳ project nào agent sửa code |
 | M6 · Chất lượng lâu dài | Benchmark, cleanup, quality doc | Dự án sống lâu, cần theo dõi hiệu năng hoặc chất lượng |
 | M7 · Vòng lặp tự chạy | Mục tiêu, lệnh kiểm, tự biết dừng (cần M5) | Việc lặp lại hoặc định kỳ, không có người ngồi canh |
+| M8 · Mobile | Chạy app thật trên simulator, ảnh hai máy, flow Maestro, so event, 5 tình huống mua (cần M5) | App Expo chạy trên iOS |
 
 Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module.
 
@@ -61,6 +62,7 @@ Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module
 ```bash
 bash scripts/test-m5.sh
 bash scripts/test-m2m7.sh
+bash scripts/test-m8.sh
 bash scripts/test-update.sh
 ```
 

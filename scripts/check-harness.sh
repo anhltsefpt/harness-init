@@ -85,7 +85,15 @@ if [ -f docs/LOOP.md ] || [ -f scripts/loop.sh ]; then
   grep -q 'docs/LOOP.md' AGENTS.md 2>/dev/null && ok "AGENTS.md trỏ tới docs/LOOP.md" || bad "AGENTS.md chưa trỏ tới docs/LOOP.md (dán templates/m7/AGENTS-snippet.md)"
 fi
 
-# 9. Mốc phiên bản, để update về sau (không bắt buộc)
+# 9. M8: đủ file, có M5, cổng được M5 gọi
+if [ -f scripts/mobile.mjs ] || [ -f docs/MOBILE.md ] || [ -f mobile.config.json ]; then
+  for f in docs/MOBILE.md docs/events.json scripts/mobile.mjs scripts/gates/mobile.sh mobile.config.json e2e/smoke.yaml; do [ -f "$f" ] && ok "có $f" || bad "thiếu $f (chép từ templates/m8/)"; done
+  grep -qs 'scripts/gates/' scripts/task.sh && ok "task.sh gọi cổng mobile" || bad "M8 cần M5 bản có scripts/gates (chép lại templates/m5/scripts/task.sh)"
+  grep -q 'docs/MOBILE.md' AGENTS.md 2>/dev/null && ok "AGENTS.md trỏ tới docs/MOBILE.md" || bad "AGENTS.md chưa trỏ tới docs/MOBILE.md (dán templates/m8/AGENTS-snippet.md)"
+  if hits=$(grep -nE '\{\{' docs/events.json mobile.config.json e2e/smoke.yaml 2>/dev/null); then bad "Còn placeholder trong file M8:"; echo "$hits"; else ok "file M8 đã điền"; fi
+fi
+
+# 10. Mốc phiên bản, để update về sau (không bắt buộc)
 [ -s .harness-version ] && ok "có .harness-version" || echo "⏭  Chưa có .harness-version (chạy update.py stamp để cập nhật được về sau)"
 
 echo "---"; [ $FAIL -eq 0 ] && echo "PASS" || { echo "FAIL: $FAIL mục"; exit 1; }

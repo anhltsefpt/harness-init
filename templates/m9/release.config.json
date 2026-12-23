@@ -1,0 +1,29 @@
+{
+  "teamId": "{{TEAM_ID}}",
+  "ascAppId": "{{APP_ID_TRÊN_APP_STORE_CONNECT}}",
+  "ascKeyId": "{{KEY_ID}}",
+  "ascIssuerId": "{{ISSUER_ID}}",
+  "ascKeyPath": "{{ĐƯỜNG_DẪN_FILE_P8, để ngoài repo}}",
+  "envFile": ".env.production",
+  "envRules": {
+    "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "^appl_",
+    "{{BIẾN_BẮT_BUỘC_KHÁC}}": "{{regex giá trị hợp lệ}}"
+  },
+  "simEnv": { "{{BIẾN_HOST_ANALYTICS}}": "http://127.0.0.1:9" },
+  "buildSim": "npx expo prebuild --platform ios --clean --no-install && (cd ios && pod install) && npx expo run:ios --configuration Release --no-install --no-bundler --device \"$UDID\"",
+  "upload": "{{lệnh archive và upload, ví dụ bash scripts/release-upload.sh}}",
+  "smoke": "e2e/release/smoke.yaml",
+  "seed": "e2e/release/seed.yaml",
+  "verify": "e2e/release/verify-upgrade.yaml",
+  "data": {
+    "tables": { "{{Documents/SQLite/app.db}}": ["{{bảng}}"] },
+    "dirs": ["{{Documents/thư_mục_ảnh}}"]
+  },
+  "allowedLoss": {},
+  "crash": {
+    "js": { "file": "{{file khởi tạo công cụ báo crash}}", "match": "{{regex chứng minh đã bật}}" },
+    "native": { "file": "{{file}}", "match": "{{regex}}" },
+    "remote": "{{lệnh exit 0 khi dashboard đang bật nhận lỗi; dùng được biến trong envFile. Công cụ không có công tắc từ xa thì bỏ dòng này}}"
+  },
+  "notes": "store-assets/release-notes.json"
+}

@@ -92,6 +92,7 @@
   <a href="#m6">M6 · Chất lượng lâu dài (P06)</a>
   <a href="#m7">M7 · Vòng lặp tự chạy (P07)</a>
   <a href="#m8">M8 · Chỉ mobile (Expo, iOS)</a>
+  <a href="#m9">M9 · Chỉ mobile: phát hành</a>
   <div class="grp">Tổng hợp</div>
   <a href="#cau-hoi">Bộ câu hỏi xác nhận</a>
   <a href="#nghiem-thu">Nghiệm thu harness</a>
@@ -141,6 +142,7 @@
     <tr><td>Dự án sống lâu; có dữ liệu có thể thành rác; cần chỉ số hiệu năng hoặc chất lượng</td><td>M6</td></tr>
     <tr><td>Việc lặp lại hoặc định kỳ, muốn agent tự chạy mà không có người ngồi canh</td><td>M7</td></tr>
     <tr><td><b>Chỉ app mobile</b> (Expo, iOS): agent hay báo xong khi app chưa chạy thật. Không dùng cho backend hay web</td><td>M8</td></tr>
+    <tr><td><b>Chỉ app mobile</b> (Expo, iOS) đã có hoặc sắp có trên App Store. Không dùng cho backend hay web</td><td>M9</td></tr>
   </table>
   <div class="picker" id="picker">
     <label><input type="checkbox" value="M1"><span><b>M1 · Nền tảng</b><small>Luật, docs, feature list, init.sh</small></span></label>
@@ -151,6 +153,7 @@
     <label><input type="checkbox" value="M6"><span><b>M6 · Chất lượng lâu dài</b><small>Benchmark, cleanup, quality doc</small></span></label>
     <label><input type="checkbox" value="M7"><span><b>M7 · Vòng lặp tự chạy</b><small>Mục tiêu, lệnh kiểm, tự biết dừng</small></span></label>
     <label><input type="checkbox" value="M8"><span><b>M8 · Mobile</b><small>CHỈ app Expo iOS, không dùng cho backend hay web: chạy app thật, ảnh, Maestro, event</small></span></label>
+    <label><input type="checkbox" value="M9"><span><b>M9 · Phát hành mobile</b><small>CHỈ app Expo iOS trên App Store: thử nâng cấp, TestFlight, gửi duyệt</small></span></label>
   </div>
 </section>
 
@@ -660,6 +663,60 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
   </div>
 </section>
 
+<!-- ============================ M9 ============================ -->
+<section id="m9" class="card">
+  <h2><span class="tag">M9 · CHỈ CHO MOBILE</span>Phát hành app (Expo, iOS)</h2>
+  <p><b>Chỉ dùng cho app mobile Expo phát hành lên App Store.</b> Repo backend, web, CLI hay thư viện thì bỏ qua: module này không có tác dụng gì ở đó.</p>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Bản cập nhật làm mất dữ liệu hoặc crash trên máy người đang dùng; nhầm tài khoản, version, khoá thử; phát hành xong mới biết. iOS không quay về bản cũ được.</div>
+    <div class="box"><b>Khi nào cần</b>App đã có hoặc sắp có trên App Store. Cần có M5 và M8. App chưa định phát hành thì chưa cần.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <p class="muted">Chép nguyên từ <code>~/.claude/skills/harness-init/templates/m9/</code>, chỉ thay chỗ {{…}}. Không viết lại bằng trí nhớ.</p>
+  <table>
+    <tr><td><code>docs/RELEASE.md</code></td><td>Các bước, ai làm bước nào, checklist mua thử, việc sau khi phát hành</td></tr>
+    <tr><td><code>scripts/release.mjs</code></td><td>Kiểm mọi cổng, thử nâng cấp, upload, gửi duyệt, phát hành dần</td></tr>
+    <tr><td><code>release.config.json</code></td><td>Tài khoản App Store Connect, luật biến môi trường, dữ liệu không được mất, bằng chứng có báo crash</td></tr>
+    <tr><td><code>e2e/release/*.yaml</code></td><td>Smoke bản Release, tạo dữ liệu trên bản cũ, tìm lại dữ liệu trên bản mới</td></tr>
+    <tr><td><code>store-assets/release-notes.json</code></td><td>"Có gì mới" theo từng ngôn ngữ</td></tr>
+    <tr><td><code>.claude/settings.json</code></td><td>Gộp phần <code>deny</code> trong <code>settings-snippet.json</code> để chặn <code>eas update</code>; không chép file snippet vào repo</td></tr>
+    <tr><td>Mục "Phát hành" trong <code>AGENTS.md</code></td><td>Con trỏ tới <code>docs/RELEASE.md</code> (nguồn: <code>AGENTS-snippet.md</code>)</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Bản được kiểm và bản được upload là cùng một commit, build từ bản sao sạch.</li>
+    <li>Thử nâng cấp từ bản đang trên store: cài đè, dữ liệu còn đủ, không crash.</li>
+    <li>Người dùng duyệt hai lần (upload, gửi Apple), tự mua thử trên máy thật, tự bấm phát hành.</li>
+    <li>Cấm OTA. Có báo crash cho cả lỗi JS lẫn lỗi native.</li>
+    <li>Script upload phải nằm trong git và chạy được từ bản sao sạch.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>App nằm ở tài khoản nào, dùng khoá App Store Connect nào? (đề xuất từ repo; không in nội dung khoá)</li>
+      <li>Dữ liệu nào không được mất? (đề xuất từ code: mọi bảng và thư mục người dùng tạo ra, cài đặt, trạng thái đã qua onboarding)</li>
+      <li>Commit nào là bản đang trên store? (đề xuất commit có đúng version và build)</li>
+      <li>Báo crash bằng công cụ gì? (đề xuất công cụ app đang dùng, nếu nó bắt được lỗi native)</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash ~/.claude/skills/harness-init/scripts/test-m9.sh</code> → exit 0. Dùng App Store Connect giả, không đụng tài khoản thật.</li>
+    <li>Trên app thật: <code>baseline</code> rồi <code>check</code> đều exit 0. Lần đầu mất khoảng 15 đến 20 phút vì phải build hai bản.</li>
+    <li>Tạo một commit tạm xoá dữ liệu khi mở app: <code>check</code> phải báo mất dữ liệu. Xong thì bỏ commit.</li>
+    <li>Báo crash native: chạy bản Release với host trỏ về server giả, gây lỗi truy cập bộ nhớ thật bằng <code>lldb</code> (<code>register write pc 0x10</code>, <code>detach</code>), mở lại app, xem server giả có nhận được không. Kiểm cả cấu hình bật tắt từ xa của công cụ.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp (đã thấy khi dựng cho Sugar Peek)</h3>
+    <ul>
+      <li>Thử báo crash bằng <code>kill -SEGV</code>: công cụ bắt ở tầng Mach không thấy tín hiệu này, nên tưởng là hỏng.</li>
+      <li>Code đã bật báo crash nhưng dashboard tắt từ xa: app không gửi gì. Khai <code>crash.remote</code> để cổng kiểm được. Với PostHog: đọc <code>errorTracking.autocaptureExceptions</code> ở <code>/array/&lt;key&gt;/config</code>.</li>
+      <li>Bản cũ bị kẹt ở paywall vì simulator không tải được gói: dùng <code>baselineEnv</code>.</li>
+      <li>Flow tạo dữ liệu không tạo gì ở một bảng: phép so luôn "còn đủ". Script báo đỏ khi số ban đầu là 0.</li>
+      <li>Chưa kiểm được trên tài khoản thật cho tới lần phát hành đầu tiên: các lệnh ghi của <code>submit</code> và <code>pause</code>. Lần đầu dùng thì đọc kỹ kết quả <code>--dry-run</code>.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ============================ Tổng hợp ============================ -->
 <section id="cau-hoi" class="card">
   <h2>Bộ câu hỏi xác nhận (tổng hợp)</h2>
@@ -678,6 +735,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     <tr><td>Chất lượng</td><td>Chỉ số và ngưỡng, loại rác dữ liệu, môi trường để reset</td><td>M6</td></tr>
     <tr><td>Vòng lặp</td><td>Điều kiện dừng, hành động phải gọi người, kênh báo, khoảng thời gian</td><td>M7</td></tr>
     <tr><td>Mobile</td><td>Hai máy kiểm, màn smoke đi qua, file tiền, event phễu, có cho thêm cửa hàng giả không</td><td>M8</td></tr>
+    <tr><td>Phát hành mobile</td><td>Tài khoản, dữ liệu không được mất, commit của bản trên store, công cụ báo crash</td><td>M9</td></tr>
   </table>
 </section>
 
@@ -709,14 +767,15 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     M5: "M5 Luồng task: chép từ ~/.claude/skills/harness-init/templates/m5/ gồm docs/WORKFLOW.md, .claude/agents/{planner,reproducer,implementer,reviewer}.md, scripts/task.sh, scripts/guard-readonly.sh, mục trong AGENTS.md, .work/ trong .gitignore",
     M6: "M6 Chất lượng: docs/RELIABILITY.md, quality-document.md, scripts/benchmark.sh (gọi code thật), scripts/cleanup-scanner.sh, mục Clean State",
     M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md",
-    M8: "M8 Mobile, CHỈ cho app Expo iOS, repo khác thì báo tôi và bỏ qua (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md"
+    M8: "M8 Mobile, CHỈ cho app Expo iOS, repo khác thì báo tôi và bỏ qua (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md",
+    M9: "M9 Phát hành mobile, CHỈ cho app Expo iOS trên App Store, repo khác thì báo tôi và bỏ qua (cần M5 và M8): chép từ ~/.claude/skills/harness-init/templates/m9/ gồm docs/RELEASE.md, scripts/release.mjs, release.config.json, e2e/release/, store-assets/release-notes.json, mục trong AGENTS.md; gộp settings-snippet.json vào .claude/settings.json"
   };
   function build(sel) {
     var picked = sel.length
       ? "Module tôi đã chọn trước (vẫn nói nếu bạn thấy thiếu hoặc thừa):\n" + sel.map(function (k) { return "- " + MOD[k]; }).join("\n")
-      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M8 (M8 chỉ khi repo là app mobile Expo iOS), mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
+      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M9 (M8, M9 chỉ khi repo là app mobile Expo iOS), mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
     return [
-      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M8). Làm đúng các bước sau.",
+      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M9). Làm đúng các bước sau.",
       "",
       "BƯỚC 1. Đọc, CHƯA tạo hay sửa file nào.",
       "Đọc: README, cấu trúc thư mục, file build/package, CI, docs hiện có, AGENTS.md/CLAUDE.md nếu đã có.",

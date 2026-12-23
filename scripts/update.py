@@ -4,13 +4,13 @@
   update.py check           xem có gì mới, không sửa file nào
   update.py apply           trộn phần mới vào file, giữ chỗ đã tùy biến
 Exit: 0 = ổn, 1 = còn mục phải trộn tay (hoặc file chưa commit), 2 = không chạy được.
-Chỉ xử lý file mẫu M2, M5, M7, M8. Module khác nằm trong playbook.html, phải đọc diff và sửa tay.
+Chỉ xử lý file mẫu M2, M5, M7, M8, M9. Module khác nằm trong playbook.html, phải đọc diff và sửa tay.
 """
 import difflib, os, subprocess, sys, tempfile
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAMP = ".harness-version"
-MARK = {"m2": "scripts/check-handoff.sh", "m5": "scripts/task.sh", "m7": "scripts/loop.sh", "m8": "scripts/mobile.mjs"}
+MARK = {"m2": "scripts/check-handoff.sh", "m5": "scripts/task.sh", "m7": "scripts/loop.sh", "m8": "scripts/mobile.mjs", "m9": "scripts/release.mjs"}
 
 
 def die(msg, code=2):
@@ -104,6 +104,9 @@ def plan(old, new):
                     writes[dst] = (mine.replace(old_text, new_text), False)
                 else:
                     manual.append((dst, "mục của %s đã tùy biến hoặc không tìm thấy" % module.upper(), diff(base, theirs, dst)))
+                continue
+            if path == "settings-snippet.json":
+                manual.append((".claude/settings.json", "phần settings của %s có đổi" % module.upper(), diff(base, theirs, ".claude/settings.json")))
                 continue
             dst = target(path)
             mine = read(dst)

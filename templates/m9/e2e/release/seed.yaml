@@ -1,0 +1,5 @@
+# Chạy trên bản ĐANG Ở TRÊN STORE. Tạo ít nhất một mục cho mỗi loại dữ liệu trong release.config.json.
+appId: ${APP_ID}
+---
+- launchApp: { clearState: true }
+# {{Tạo dữ liệu: hồ sơ, lịch sử, ảnh, cài đặt}}

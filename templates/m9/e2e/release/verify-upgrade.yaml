@@ -1,0 +1,5 @@
+# Chạy trên bản mới cài đè. Không clearState: mục đích là chứng minh không mất gì.
+appId: ${APP_ID}
+---
+- launchApp: { clearState: false }
+# {{Không phải làm lại onboarding; thấy đúng từng dữ liệu seed.yaml đã tạo}}

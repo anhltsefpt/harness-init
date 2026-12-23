@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "deny": ["Bash(eas update:*)", "Bash(npx eas update:*)", "Bash(npx eas-cli update:*)", "Bash(npx eas-cli@latest update:*)", "Bash(bunx eas-cli update:*)"]
+  }
+}

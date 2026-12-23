@@ -75,12 +75,13 @@ function lock() {
   }
 }
 function device(role) {
-  const [name, want] = C.devices[role].split("@");
+  const spec = C.devices[role] ?? die(`mobile.config.json chưa có devices.${role}`, "thêm tên simulator");
+  const [name, want] = spec.split("@");
   const all = Object.entries(JSON.parse(out("xcrun", ["simctl", "list", "devices", "available", "-j"])).devices)
     .flatMap(([rt, ds]) => ds.map((d) => ({ ...d, os: rt.match(/iOS-(.+)$/)?.[1].replace(/-/g, ".") })))
     .filter((d) => d.os && d.name === name && (!want || d.os === want))
     .sort((a, b) => b.os.localeCompare(a.os, "en", { numeric: true }));
-  const d = all[0] ?? die(`không có simulator '${C.devices[role]}'`, "xem 'xcrun simctl list devices available' rồi sửa 'devices'");
+  const d = all[0] ?? die(`không có simulator '${spec}'`, "xem 'xcrun simctl list devices available' rồi sửa 'devices'");
   if (d.state !== "Booted") {
     out("xcrun", ["simctl", "bootstatus", d.udid, "-b"]);
     save(`${STATE}/booted.json`, [...new Set([...json(`${STATE}/booted.json`, []), d.udid])]);
@@ -181,7 +182,9 @@ async function ready() {
 }
 async function runFlow(t, flow, role, snap) {
   const d = device(role), hash = appHash();
-  if (!container(d)) out("xcrun", ["simctl", "install", d.udid, json(BUILT).app]);
+  // Bản Release (release.mjs cài) có sẵn main.jsbundle và không đọc code từ Metro, nên phải thay bằng dev build.
+  const inst = container(d);
+  if (!inst || fs.existsSync(path.join(inst, "main.jsbundle"))) { if (inst) out("xcrun", ["simctl", "uninstall", d.udid, C.bundleId]); out("xcrun", ["simctl", "install", d.udid, json(BUILT).app]); }
   const from = fs.statSync(METRO_LOG).size, logFile = `${t.dir}/mobile/${path.basename(flow, ".yaml")}-${role}.log`;
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   say(`▶ ${flow} trên ${d.name} (iOS ${d.os})`);
@@ -191,7 +194,10 @@ async function runFlow(t, flow, role, snap) {
   fs.writeFileSync(logFile, strip(`${r.stdout ?? ""}${r.stderr ?? ""}`));
   await sleep(500); // log cuối của app về Metro trễ một nhịp
   const { events, errors } = readLog(from), problems = [];
-  if (r.status !== 0) problems.push(`flow đỏ: ${strip(r.stdout ?? "").split("\n").filter((l) => /FAILED|Assertion is false|not found|Exception/.test(l)).slice(0, 2).map((l) => l.trim()).join(" | ") || "xem log"}`);
+  if (r.status !== 0) {
+    const lines = strip(`${r.stdout ?? ""}\n${r.stderr ?? ""}`).split("\n").map((l) => l.trim()).filter(Boolean), hit = lines.filter((l) => /FAILED|Assertion is false|Exception|Failed to/.test(l)).slice(0, 2);
+    problems.push(`flow đỏ: ${(hit.length ? hit : lines.slice(-2)).join(" | ") || "xem log"}`);
+  }
   problems.push(...[...new Set(errors)].slice(0, 5).map((e) => `lỗi JS: ${e}`), ...eventProblems(flow, events));
   if (appHash() !== hash) problems.push("code app đổi trong lúc chạy flow; chạy lại");
   cleanRecordings(d);
@@ -270,6 +276,9 @@ function doctor() {
   say("✅ Cấu hình mobile ổn");
 }
 
+export { ROOT, C, say, finish, die, sha, json, save, out, git, strip, config, task, lock, device, container, cleanRecordings, doctor, cleanups };
+
+async function main() {
 const [cmd, ...a] = process.argv.slice(2), arity = { doctor: 0, build: 0, stop: 0, smoke: 1, gate: 1, run: 2, shot: 3 };
 if (!(cmd in arity) || a.length !== arity[cmd]) { console.error(fs.readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n").slice(1, 9).map((l) => l.slice(3)).join("\n")); process.exit(2); }
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => finish(1));
@@ -285,3 +294,5 @@ try {
   }
 } catch (e) { die(`${e.message.split("\n")[0]}${e.stderr ? `: ${String(e.stderr).trim().slice(0, 300)}` : ""}`); }
 finish(0);
+}
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

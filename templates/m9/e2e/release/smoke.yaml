@@ -1,0 +1,6 @@
+# Smoke trên bản Release: đi đúng đường người dùng mới đi, không dùng lối tắt của bản dev.
+appId: ${APP_ID}
+---
+- launchApp: { clearState: true }
+# {{Qua onboarding, đóng paywall, mở từng tab chính}}
+# {{assertNotVisible: công cụ dành cho dev}}

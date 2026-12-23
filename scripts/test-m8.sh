@@ -121,6 +121,7 @@ cp -R "$T/m5/agents" .claude-agents; mkdir -p .claude; mv .claude-agents .claude
 H="bash $K/scripts/check-harness.sh"
 expect 0 PASS "harness có M5, M8" $H
 cp e2e/smoke.yaml s; cp "$T/m8/e2e/smoke.yaml" e2e/; expect 1 "Còn placeholder trong file M8" "smoke chưa điền" $H; mv s e2e/smoke.yaml
+cp "$T/m8/mobile.config.json" c; mv mobile.config.json c0; mv c mobile.config.json; mv docs/events.json e0; expect 1 "Còn placeholder trong file M8" "chưa điền, lại thiếu một file" $H; mv c0 mobile.config.json; mv e0 docs/events.json
 mv scripts/gates g; expect 1 "thiếu scripts/gates/mobile.sh" "thiếu cổng mobile" $H; mv g scripts/gates
 cp "$T/m5/AGENTS-snippet.md" AGENTS.md; expect 1 "chưa trỏ tới docs/MOBILE.md" "AGENTS.md thiếu mục Mobile" $H
 rm AGENTS.md; rm -r .claude; git checkout -q docs/WORKFLOW.md

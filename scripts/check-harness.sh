@@ -90,10 +90,21 @@ if [ -f scripts/mobile.mjs ] || [ -f docs/MOBILE.md ] || [ -f mobile.config.json
   for f in docs/MOBILE.md docs/events.json scripts/mobile.mjs scripts/gates/mobile.sh mobile.config.json e2e/smoke.yaml; do [ -f "$f" ] && ok "có $f" || bad "thiếu $f (chép từ templates/m8/)"; done
   grep -qs 'scripts/gates/' scripts/task.sh && ok "task.sh gọi cổng mobile" || bad "M8 cần M5 bản có scripts/gates (chép lại templates/m5/scripts/task.sh)"
   grep -q 'docs/MOBILE.md' AGENTS.md 2>/dev/null && ok "AGENTS.md trỏ tới docs/MOBILE.md" || bad "AGENTS.md chưa trỏ tới docs/MOBILE.md (dán templates/m8/AGENTS-snippet.md)"
-  if hits=$(grep -nE '\{\{' docs/events.json mobile.config.json e2e/smoke.yaml 2>/dev/null); then bad "Còn placeholder trong file M8:"; echo "$hits"; else ok "file M8 đã điền"; fi
+  hits=$(grep -rnE '\{\{' docs/events.json mobile.config.json e2e/smoke.yaml 2>/dev/null || true)  # thiếu một file thì grep trả 2 dù đã thấy placeholder
+  [ -z "$hits" ] && ok "file M8 đã điền" || { bad "Còn placeholder trong file M8:"; echo "$hits"; }
 fi
 
-# 10. Mốc phiên bản, để update về sau (không bắt buộc)
+# 10. M9: đủ file, có M8, chặn OTA
+if [ -f scripts/release.mjs ] || [ -f docs/RELEASE.md ] || [ -f release.config.json ]; then
+  for f in docs/RELEASE.md scripts/release.mjs release.config.json e2e/release/smoke.yaml e2e/release/seed.yaml e2e/release/verify-upgrade.yaml; do [ -f "$f" ] && ok "có $f" || bad "thiếu $f (chép từ templates/m9/)"; done
+  [ -f scripts/mobile.mjs ] && ok "M9 có M8 đi kèm" || bad "M9 cần M8 (scripts/mobile.mjs)"
+  grep -q 'docs/RELEASE.md' AGENTS.md 2>/dev/null && ok "AGENTS.md trỏ tới docs/RELEASE.md" || bad "AGENTS.md chưa trỏ tới docs/RELEASE.md (dán templates/m9/AGENTS-snippet.md)"
+  grep -qs 'eas update' .claude/settings.json && ok "settings chặn eas update" || bad ".claude/settings.json chưa chặn 'eas update' (gộp templates/m9/settings-snippet.json)"
+  hits=$(grep -rnE '\{\{' release.config.json e2e/release store-assets/release-notes.json 2>/dev/null || true)  # thiếu một file thì grep trả 2 dù đã thấy placeholder
+  [ -z "$hits" ] && ok "file M9 đã điền" || { bad "Còn placeholder trong file M9:"; echo "$hits"; }
+fi
+
+# 11. Mốc phiên bản, để update về sau (không bắt buộc)
 [ -s .harness-version ] && ok "có .harness-version" || echo "⏭  Chưa có .harness-version (chạy update.py stamp để cập nhật được về sau)"
 
 echo "---"; [ $FAIL -eq 0 ] && echo "PASS" || { echo "FAIL: $FAIL mục"; exit 1; }

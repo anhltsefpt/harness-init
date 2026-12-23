@@ -58,7 +58,7 @@ Màu trạng thái (tốt, cảnh báo, lỗi) chỉ dùng để báo trạng th
 Cần ngoại lệ thì hỏi người dùng, rồi thêm vào `allow` trong `design.config.json`: `{"file": "…", "rule": "…", "why": "…"}`.
 
 ## Người xem lần đầu
-Có `pick` thì sau khi chụp ảnh (`mobile.mjs shot`), giao **chỉ đường dẫn ảnh** cho subagent `first-look`. Không kể màn đó để làm gì. Lưu câu trả lời vào `.work/<id>/look.md` rồi so với mục đích trong `plan.md`:
+Có `pick` thì sau khi chụp ảnh (`mobile.mjs shot`), giao **chỉ đường dẫn ảnh** cho subagent `first-look`. Không kể màn đó để làm gì. Chép ảnh sang tên trung tính (`1.png`, `2.png`) và xáo thứ tự trước, vì tên như `paywall-main.png` đã lộ đáp án. Lưu câu trả lời vào `.work/<id>/look.md`, đổi lại đúng tên ảnh gốc, rồi so với mục đích trong `plan.md`:
 - Nói sai mục đích, hoặc chọn sai nút: sửa màn, chụp và hỏi lại bằng một agent mới.
 - Nói đúng: `node scripts/design.mjs look <id>`.
 

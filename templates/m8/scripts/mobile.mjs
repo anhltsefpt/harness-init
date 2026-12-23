@@ -264,7 +264,7 @@ function doctor() {
     for (const f of Object.keys(spec.flows ?? {})) { if (!fs.existsSync(f)) bad.push(`${C.events} trỏ tới flow không có: ${f}`); for (const n of Object.keys(spec.flows[f])) if (!spec.events[n]) bad.push(`${C.events}: flow ${f} dùng event chưa khai '${n}'`); }
   }
   for (const f of [C.smoke, ...Object.values(C.purchaseFlows ?? {})]) if (!fs.existsSync(f)) bad.push(`không thấy flow ${f}`);
-  for (const c of CASES) if (!C.purchaseFlows?.[c]) bad.push(`chưa có purchaseFlows.${c}`);
+  if (C.money.length) for (const c of CASES) if (!C.purchaseFlows?.[c]) bad.push(`chưa có purchaseFlows.${c}`);
   for (const p of [...C.app, ...C.ui, ...C.money]) if (!git("ls-files", "-co", "--exclude-standard", "--", ":/").some((f) => under(f, [p]))) bad.push(`'${p}' trong mobile.config.json không khớp file nào`);
   const r = spawnSync("npx", ["expo", "install", "--check"], { encoding: "utf8", env: { ...process.env, CI: "1" } });
   if (r.status !== 0) {

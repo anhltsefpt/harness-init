@@ -42,5 +42,8 @@ Các flow này không chứng minh app nối đúng với App Store. Việc đó
 
 ## Khi bị kẹt
 - Cổng 8081 bận, hoặc simulator đang bị phiên khác dùng: script nêu rõ ai đang giữ. Hai phiên không chạy chung simulator được.
+- Flow đỏ ngay bước đầu, ảnh có hộp thoại "Open in …?": iOS chỉ hỏi một lần sau khi build app có `scheme`. Bấm Open rồi chạy lại.
+- `scrollUntilVisible` coi phần tử nằm sau thanh nút cố định là đã thấy, nên bấm không trúng. Dùng `scroll` trước.
+- Đứt mạng khi `pod install` tải thư viện: chạy `build` lại, không phải lỗi code.
 - App mở ra màn trắng hoặc đỏ: đọc `.work/mobile/metro.log`.
 - Xong việc: `node scripts/mobile.mjs stop`.

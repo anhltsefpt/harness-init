@@ -61,6 +61,8 @@ echo "  react-native@0.86.1 - expected version: 0.88.0" > "$R/skew"; expect 1 "l
 echo "  expo-camera@58.0.1 - expected version: ~58.0.2" > "$R/skew"; expect 0 "không bắt buộc" "chỉ lệch bản vá" $M doctor
 echo "network down" > "$R/skew"; expect 1 "check hỏng" "không kiểm được package" $M doctor; rm "$R/skew"
 sed -i.b 's/"buy":1/"buy":0/' docs/events.json; expect 1 "event phễu 'buy'" "event phễu chưa có flow kiểm" $M doctor; mv docs/events.json.b docs/events.json
+cp mobile.config.json c; sed -i.b 's/"cancel":"[^"]*",//' mobile.config.json; expect 1 "chưa có purchaseFlows.cancel" "có file tiền mà thiếu flow mua" $M doctor
+sed -i.b 's/"money":\["src\/paywall"\]/"money":[]/' mobile.config.json; expect 0 "ổn" "app chưa bán gì thì không cần flow mua" $M doctor; mv c mobile.config.json; rm -f *.b
 mv mobile.config.json c; expect 2 "thiếu mobile.config.json" "thiếu cấu hình" $M doctor; mv c mobile.config.json
 small d1; expect 0 PASS "không đổi app thì không cần bằng chứng" $S check d1 done
 echo doc >> docs/MOBILE.md; expect 0 PASS "chỉ đổi docs" $S check d1 done

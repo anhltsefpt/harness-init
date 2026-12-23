@@ -4,13 +4,13 @@
   update.py check           xem có gì mới, không sửa file nào
   update.py apply           trộn phần mới vào file, giữ chỗ đã tùy biến
 Exit: 0 = ổn, 1 = còn mục phải trộn tay (hoặc file chưa commit), 2 = không chạy được.
-Chỉ xử lý file mẫu M2, M5, M7, M8, M9. Module khác nằm trong playbook.html, phải đọc diff và sửa tay.
+Chỉ xử lý file mẫu M2, M5, M7, M8, M9, M10. Module khác nằm trong playbook.html, phải đọc diff và sửa tay.
 """
 import difflib, os, subprocess, sys, tempfile
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STAMP = ".harness-version"
-MARK = {"m2": "scripts/check-handoff.sh", "m5": "scripts/task.sh", "m7": "scripts/loop.sh", "m8": "scripts/mobile.mjs", "m9": "scripts/release.mjs"}
+MARK = {"m2": "scripts/check-handoff.sh", "m5": "scripts/task.sh", "m7": "scripts/loop.sh", "m8": "scripts/mobile.mjs", "m9": "scripts/release.mjs", "m10": "scripts/design.mjs"}
 
 
 def die(msg, code=2):

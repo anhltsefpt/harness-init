@@ -224,10 +224,14 @@ async function shot(t, name, flow) {
 }
 
 // ---- cổng
-function gate(t) {
+/** File code app mà task đã đổi, tính từ mốc bắt đầu. */
+function changedApp(t) {
   let base = t.base;
   if (base) try { git("rev-parse", "--verify", "-q", `${base}^{commit}`); } catch { base = ""; }
-  const changed = [...new Set(base ? [...git("diff", "--name-only", "--no-renames", base, "--", ":/"), ...git("ls-files", "-o", "--exclude-standard", "--", ":/")] : git("ls-files", "-co", "--exclude-standard", "--", ":/"))].filter(isApp);
+  return [...new Set(base ? [...git("diff", "--name-only", "--no-renames", base, "--", ":/"), ...git("ls-files", "-o", "--exclude-standard", "--", ":/")] : git("ls-files", "-co", "--exclude-standard", "--", ":/"))].filter(isApp);
+}
+function gate(t) {
+  const changed = changedApp(t);
   if (!changed.length) return say("✅ mobile: task không đổi code app");
   const hash = appHash(), ev = json(t.ev, { runs: [], shots: [] }), bad = [];
   const passed = (flow) => ev.runs.find((r) => r.flow === flow && r.device === "main" && r.ok && r.hash === hash && fs.existsSync(flow) && r.flowSha === sha(fs.readFileSync(flow)));
@@ -276,7 +280,7 @@ function doctor() {
   say("✅ Cấu hình mobile ổn");
 }
 
-export { ROOT, C, say, finish, die, sha, json, save, out, git, strip, config, task, lock, device, container, cleanRecordings, doctor, cleanups };
+export { ROOT, C, under, appHash, changedApp, say, finish, die, sha, json, save, out, git, strip, config, task, lock, device, container, cleanRecordings, doctor, cleanups };
 
 async function main() {
 const [cmd, ...a] = process.argv.slice(2), arity = { doctor: 0, build: 0, stop: 0, smoke: 1, gate: 1, run: 2, shot: 3 };

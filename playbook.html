@@ -93,6 +93,7 @@
   <a href="#m7">M7 · Vòng lặp tự chạy (P07)</a>
   <a href="#m8">M8 · Chỉ mobile (Expo, iOS)</a>
   <a href="#m9">M9 · Chỉ mobile: phát hành</a>
+  <a href="#m10">M10 · Chỉ app mobile mới: design</a>
   <div class="grp">Tổng hợp</div>
   <a href="#cau-hoi">Bộ câu hỏi xác nhận</a>
   <a href="#nghiem-thu">Nghiệm thu harness</a>
@@ -143,6 +144,7 @@
     <tr><td>Việc lặp lại hoặc định kỳ, muốn agent tự chạy mà không có người ngồi canh</td><td>M7</td></tr>
     <tr><td><b>Chỉ app mobile</b> (Expo, iOS): agent hay báo xong khi app chưa chạy thật. Không dùng cho backend hay web</td><td>M8</td></tr>
     <tr><td><b>Chỉ app mobile</b> (Expo, iOS) đã có hoặc sắp có trên App Store. Không dùng cho backend hay web</td><td>M9</td></tr>
+    <tr><td><b>Chỉ app mobile mới</b> (Expo, iOS), chưa làm giao diện: agent hay làm ra màn xấu, khó dùng, không đúng ý</td><td>M10</td></tr>
   </table>
   <div class="picker" id="picker">
     <label><input type="checkbox" value="M1"><span><b>M1 · Nền tảng</b><small>Luật, docs, feature list, init.sh</small></span></label>
@@ -154,6 +156,7 @@
     <label><input type="checkbox" value="M7"><span><b>M7 · Vòng lặp tự chạy</b><small>Mục tiêu, lệnh kiểm, tự biết dừng</small></span></label>
     <label><input type="checkbox" value="M8"><span><b>M8 · Mobile</b><small>CHỈ app Expo iOS, không dùng cho backend hay web: chạy app thật, ảnh, Maestro, event</small></span></label>
     <label><input type="checkbox" value="M9"><span><b>M9 · Phát hành mobile</b><small>CHỈ app Expo iOS trên App Store: thử nâng cấp, TestFlight, gửi duyệt</small></span></label>
+    <label><input type="checkbox" value="M10"><span><b>M10 · Design mobile</b><small>CHỈ app Expo iOS mới: chọn mẫu, chọn bản vẽ, giữ đúng quy chuẩn</small></span></label>
   </div>
 </section>
 
@@ -717,6 +720,54 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
   </div>
 </section>
 
+<!-- ============================ M10 ============================ -->
+<section id="m10" class="card">
+  <h2><span class="tag">M10 · CHỈ CHO APP MOBILE MỚI</span>Design (Expo, iOS)</h2>
+  <p><b>Chỉ dùng cho app mobile Expo mới bắt đầu làm giao diện.</b> App đã có nhiều màn, repo backend hay web thì bỏ qua.</p>
+  <div class="two">
+    <div class="box"><b>Vấn đề</b>Agent tự nghĩ ra giao diện: màu và icon nhìn là biết AI làm, nhiều chữ, khó dùng, không giống ý người dùng. Có file theme nhưng không ai giữ: một app khai 10 cỡ chữ mà code dùng khoảng 25.</div>
+    <div class="box"><b>Khi nào cần</b>App mobile mới, chưa có hoặc mới có vài màn. Cần có M5 và M8, vì M10 dùng ảnh chụp và cổng <code>done</code> của hai module đó.</div>
+  </div>
+  <h3>File tạo ra</h3>
+  <p class="muted">Chép nguyên từ <code>~/.claude/skills/harness-init/templates/m10/</code>, chỉ thay chỗ {{…}}. Không viết lại bằng trí nhớ.</p>
+  <table>
+    <tr><td><code>docs/DESIGN.md</code></td><td>Hướng của app, cách chọn hướng, khi nào phải hỏi người dùng, dấu hiệu "AI làm"</td></tr>
+    <tr><td><code>scripts/design.mjs</code></td><td>Chặn giá trị ngoài theme; ghi lời người dùng chọn bản vẽ và đồng ý với ảnh app thật</td></tr>
+    <tr><td><code>scripts/gates/design.sh</code></td><td>Điểm nối: <code>task.sh check &lt;id&gt; done</code> tự gọi</td></tr>
+    <tr><td><code>design.config.json</code></td><td>File theme, thư mục màn hình, màn quan trọng, gói icon, ngoại lệ</td></tr>
+    <tr><td><code>.claude/agents/first-look.md</code></td><td>Người dùng lần đầu: chỉ xem ảnh, nói màn để làm gì và chỗ nào khó hiểu</td></tr>
+    <tr><td>Mục "Design" trong <code>AGENTS.md</code></td><td>Con trỏ tới <code>docs/DESIGN.md</code> (nguồn: <code>AGENTS-snippet.md</code>)</td></tr>
+  </table>
+  <h3>Yêu cầu tối thiểu</h3>
+  <ul>
+    <li>Người dùng đã chọn một hướng theo mục "Chọn hướng" của <code>docs/DESIGN.md</code>. Chưa chọn thì chưa điền file.</li>
+    <li>File theme có <code>export const radius</code>, <code>export const space</code> và các kiểu chữ có <code>fontSize</code>.</li>
+    <li>Bản vẽ đã chọn nằm trong repo, để đối chiếu về sau.</li>
+  </ul>
+  <div class="ask">
+    <h3>AI phải hỏi để xác nhận</h3>
+    <ol>
+      <li>Trong 4–6 app mẫu, bạn thích app nào, ghét app nào, vì sao?</li>
+      <li>Trong 2–3 hướng đã vẽ, bạn chọn hướng nào, bộ icon nào?</li>
+      <li>Màn nào là màn quan trọng? (đề xuất: onboarding, màn chính, paywall)</li>
+    </ol>
+  </div>
+  <h3>Kiểm module hoạt động</h3>
+  <ul>
+    <li><code>bash ~/.claude/skills/harness-init/scripts/test-m10.sh</code> → exit 0.</li>
+    <li>Trên app thật: thêm một mã màu lạ và một icon bộ khác, <code>design.mjs lint</code> phải đỏ, rồi hoàn tác.</li>
+    <li>Đặt ảnh app thật cạnh bản vẽ đã chọn: người dùng thấy giống.</li>
+  </ul>
+  <div class="pit"><h3>Lỗi hay gặp</h3>
+    <ul>
+      <li>Chép màu và font từ một app mẫu rồi coi là xong. Người dùng chưa chọn thì vẫn thấy xấu.</li>
+      <li>Ba hướng chỉ khác màu, nên người dùng không có gì để chọn.</li>
+      <li>Kể cho <code>first-look</code> nghe màn đó để làm gì, nên lúc nào nó cũng trả lời đúng.</li>
+      <li>Chọn bộ icon rồi mới biết nó thiếu icon cơ bản.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ============================ Tổng hợp ============================ -->
 <section id="cau-hoi" class="card">
   <h2>Bộ câu hỏi xác nhận (tổng hợp)</h2>
@@ -736,6 +787,7 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     <tr><td>Vòng lặp</td><td>Điều kiện dừng, hành động phải gọi người, kênh báo, khoảng thời gian</td><td>M7</td></tr>
     <tr><td>Mobile</td><td>Hai máy kiểm, màn smoke đi qua, file tiền, event phễu, có cho thêm cửa hàng giả không</td><td>M8</td></tr>
     <tr><td>Phát hành mobile</td><td>Tài khoản, dữ liệu không được mất, commit của bản trên store, công cụ báo crash</td><td>M9</td></tr>
+    <tr><td>Design mobile</td><td>App mẫu thích và ghét, hướng đã chọn, bộ icon, màn quan trọng</td><td>M10</td></tr>
   </table>
 </section>
 
@@ -768,14 +820,15 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     M6: "M6 Chất lượng: docs/RELIABILITY.md, quality-document.md, scripts/benchmark.sh (gọi code thật), scripts/cleanup-scanner.sh, mục Clean State",
     M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md",
     M8: "M8 Mobile, CHỈ cho app Expo iOS, repo khác thì báo tôi và bỏ qua (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md",
-    M9: "M9 Phát hành mobile, CHỈ cho app Expo iOS trên App Store, repo khác thì báo tôi và bỏ qua (cần M5 và M8): chép từ ~/.claude/skills/harness-init/templates/m9/ gồm docs/RELEASE.md, scripts/release.mjs, release.config.json, e2e/release/, store-assets/release-notes.json, mục trong AGENTS.md; gộp settings-snippet.json vào .claude/settings.json"
+    M9: "M9 Phát hành mobile, CHỈ cho app Expo iOS trên App Store, repo khác thì báo tôi và bỏ qua (cần M5 và M8): chép từ ~/.claude/skills/harness-init/templates/m9/ gồm docs/RELEASE.md, scripts/release.mjs, release.config.json, e2e/release/, store-assets/release-notes.json, mục trong AGENTS.md; gộp settings-snippet.json vào .claude/settings.json",
+    M10: "M10 Design, CHỈ cho app mobile Expo iOS mới, repo khác hoặc app đã có nhiều màn thì báo tôi và bỏ qua (cần M5 và M8): làm bước Chọn hướng với tôi trước, rồi chép từ ~/.claude/skills/harness-init/templates/m10/ gồm docs/DESIGN.md, scripts/design.mjs, scripts/gates/design.sh, design.config.json, .claude/agents/first-look.md, mục trong AGENTS.md"
   };
   function build(sel) {
     var picked = sel.length
       ? "Module tôi đã chọn trước (vẫn nói nếu bạn thấy thiếu hoặc thừa):\n" + sel.map(function (k) { return "- " + MOD[k]; }).join("\n")
-      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M9 (M8, M9 chỉ khi repo là app mobile Expo iOS), mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
+      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M10 (M8, M9 chỉ khi repo là app mobile Expo iOS; M10 chỉ khi app đó còn mới), mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
     return [
-      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M9). Làm đúng các bước sau.",
+      "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M10). Làm đúng các bước sau.",
       "",
       "BƯỚC 1. Đọc, CHƯA tạo hay sửa file nào.",
       "Đọc: README, cấu trúc thư mục, file build/package, CI, docs hiện có, AGENTS.md/CLAUDE.md nếu đã có.",

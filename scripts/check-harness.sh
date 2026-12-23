@@ -104,7 +104,15 @@ if [ -f scripts/release.mjs ] || [ -f docs/RELEASE.md ] || [ -f release.config.j
   [ -z "$hits" ] && ok "file M9 đã điền" || { bad "Còn placeholder trong file M9:"; echo "$hits"; }
 fi
 
-# 11. Mốc phiên bản, để update về sau (không bắt buộc)
+# 11. M10: đủ file, có M8, agent xem lần đầu chỉ đọc được ảnh
+if [ -f scripts/design.mjs ] || [ -f docs/DESIGN.md ] || [ -f design.config.json ]; then
+  for f in docs/DESIGN.md scripts/design.mjs scripts/gates/design.sh design.config.json .claude/agents/first-look.md; do [ -f "$f" ] && ok "có $f" || bad "thiếu $f (chép từ templates/m10/)"; done
+  grep -qs 'changedApp' scripts/mobile.mjs && ok "M10 có M8 đi kèm" || bad "M10 cần M8 bản có changedApp (chép lại templates/m8/scripts/mobile.mjs)"
+  if [ -f .claude/agents/first-look.md ]; then grep -qE '^tools: *Read *$' .claude/agents/first-look.md && ok "first-look chỉ có Read" || bad "first-look.md chỉ được có Read; ghi 'tools: Read'"; fi
+  grep -q 'docs/DESIGN.md' AGENTS.md 2>/dev/null && ok "AGENTS.md trỏ tới docs/DESIGN.md" || bad "AGENTS.md chưa trỏ tới docs/DESIGN.md (dán templates/m10/AGENTS-snippet.md)"
+fi
+
+# 12. Mốc phiên bản, để update về sau (không bắt buộc)
 [ -s .harness-version ] && ok "có .harness-version" || echo "⏭  Chưa có .harness-version (chạy update.py stamp để cập nhật được về sau)"
 
 echo "---"; [ $FAIL -eq 0 ] && echo "PASS" || { echo "FAIL: $FAIL mục"; exit 1; }

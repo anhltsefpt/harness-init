@@ -1,0 +1,10 @@
+{
+  "theme": "src/theme.ts",
+  "screens": ["src/app"],
+  "critical": ["{{MÀN_QUAN_TRỌNG: onboarding, màn chính, paywall}}"],
+  "iconPackage": "{{GÓI_ICON, ví dụ phosphor-react-native}}",
+  "minFontSize": 13,
+  "maxFontSizes": 8,
+  "maxRadii": 4,
+  "allow": []
+}

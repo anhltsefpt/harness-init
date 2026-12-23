@@ -1,6 +1,6 @@
 ---
 name: harness-init
-description: Dựng bộ harness (AGENTS.md, docs, feature_list.json, init.sh, luồng xử lý task theo cỡ việc, handoff, script kiểm, subagent, goal loop) cho một repo theo Harness Playbook M1–M7, hỏi người dùng xác nhận mọi thông tin riêng trước khi tạo file. Use when user asks to "tạo harness", "khởi tạo harness", "dựng harness", "setup AGENTS.md", "harness init", or wants to prepare a repo for long-running agent work.
+description: Dựng bộ harness (AGENTS.md, docs, feature_list.json, init.sh, luồng xử lý task theo cỡ việc, handoff, script kiểm, subagent, goal loop) cho một repo theo Harness Playbook M1–M7, hỏi người dùng xác nhận mọi thông tin riêng trước khi tạo file. Có chế độ update để đưa bản harness mới vào repo đã dựng. Use when user asks to "cập nhật harness", "update harness", "tạo harness", "khởi tạo harness", "dựng harness", "setup AGENTS.md", "harness init", or wants to prepare a repo for long-running agent work.
 ---
 
 # Harness Init
@@ -15,6 +15,8 @@ $S/section.sh cau-hoi nghiem-thu       # khi hỏi / khi nghiệm thu
 ```
 
 Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu tối thiểu, **AI phải hỏi để xác nhận**, Template, Kiểm module hoạt động, Lỗi hay gặp.
+
+**Chọn chế độ:** `/harness-init update` → mục "Cập nhật repo đã dựng harness". Còn lại → quy trình dưới đây.
 
 ## Quy trình (làm đúng thứ tự)
 
@@ -37,6 +39,7 @@ Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu
 - `feature_list.json`: mọi status là `not-started`, `evidence` và `testedAt` để trống.
 - Repo đã có harness: chỉ bổ sung phần thiếu, không ghi đè. Thay đổi lớn thì hỏi trước.
 - `CLAUDE.md` chỉ gồm `@AGENTS.md` cộng lệnh nhanh, không chép lại nội dung.
+- Cuối cùng chạy `~/.claude/skills/harness-init/scripts/update.py stamp` ở gốc project để ghi `.harness-version`. File này phải được commit, vì lần update sau so từ mốc đó.
 
 **6. Tự kiểm.**
 - `bash init.sh` → ghi exit code.
@@ -47,6 +50,15 @@ Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu
 
 **7. Báo cáo.** Dùng bảng `| điều kiện | bằng chứng (lệnh + kết quả) | ✅/❌ |`, có ít nhất các dòng của section `nghiem-thu`. Mục nào ❌ hoặc chưa kiểm thì ghi đúng trạng thái đó. Sau bảng, liệt kê file đã tạo và các câu hỏi còn để ngỏ.
 
+## Cập nhật repo đã dựng harness
+Chạy ở gốc project, `U=~/.claude/skills/harness-init/scripts/update.py`.
+1. `$U check` → chỉ xem. Báo thiếu `.harness-version` thì đọc `git log` của skill, so file trong repo để tìm commit gần nhất, hỏi người dùng rồi `$U stamp <commit>`.
+2. Đọc `CHANGELOG.md` của skill, tóm tắt cho người dùng: có gì mới, file nào trộn được, file nào phải trộn tay. **Dừng, chờ đồng ý.**
+3. `$U apply`. Chỗ đã tùy biến được giữ nguyên. File cần sửa mà chưa commit thì lệnh dừng, không ghi gì.
+4. Mục `✋`: tự đưa phần mới vào, giữ ý của phần tùy biến; hai bên trái nhau thì hỏi. Xong hết mới chạy `$U stamp`.
+5. `playbook.html` có đổi: script không trộn M1, M3, M4, M6. Đọc diff, đề xuất sửa phần liên quan tới module repo đang dùng.
+6. Tự kiểm: `check-harness.sh --in-use`, rồi báo cáo diff. Chỉ commit khi người dùng yêu cầu.
+
 ## Lỗi hay gặp
 - Tạo file trước khi hỏi, hoặc tự điền lệnh và ngưỡng mà không ghi nguồn.
 - Viết evidence mẫu, hoặc để sẵn `pass` trong feature_list.
@@ -54,6 +66,8 @@ Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu
 - Tự viết lại file M2/M5/M7 thay vì chép mẫu, nên mất luật hoặc script chưa được kiểm.
 - Thêm module "cho đủ bộ" khi project chưa gặp vấn đề mà module đó giải quyết.
 
-## Cập nhật playbook
-Khi sửa file playbook gốc, chép lại vào `~/.claude/skills/harness-init/playbook.html`. Muốn đổi tên hoặc thêm section thì giữ nguyên dạng `<section id="...">…</section>`, vì `section.sh` dựa vào dấu này.
-Sửa `templates/` thì chạy lại `scripts/test-m5.sh` và `scripts/test-m2m7.sh`.
+## Sửa chính bộ harness
+Chỉ đưa vào thứ dùng được cho nhiều repo và gắn với một lỗi đã gặp thật; thứ riêng của một project thì để trong `AGENTS.md` của project đó.
+Sửa đúng nguồn: M2, M5, M7 ở `templates/`; nội dung module ở `playbook.html`; quy trình ở file này. Lỗi của script thì thêm ca test trước khi sửa. Ghi một dòng vào `CHANGELOG.md`, rồi commit: project chỉ nhận được thay đổi đã commit. Không viết lại lịch sử git, vì `.harness-version` trỏ tới commit.
+Muốn đổi tên hoặc thêm section thì giữ nguyên dạng `<section id="...">…</section>`, vì `section.sh` dựa vào dấu này.
+Sửa `templates/` thì chạy lại `scripts/test-m5.sh` và `scripts/test-m2m7.sh`. Sửa `update.py` thì chạy `scripts/test-update.sh`.

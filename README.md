@@ -14,11 +14,23 @@ git clone https://github.com/anhltsefpt/harness-init.git ~/.claude/skills/harnes
 
 Hãy cài đúng đường dẫn trên, vì skill gọi script theo đường dẫn này. Cần có `bash`, `git` và `python3`.
 
-Cập nhật:
+## Cập nhật
+
+Lấy bản mới của skill:
 
 ```bash
 git -C ~/.claude/skills/harness-init pull
 ```
+
+Rồi đưa bản mới vào từng repo đã dựng harness. Mở Claude Code trong repo đó và gõ:
+
+```
+/harness-init update
+```
+
+Skill so bản repo đang dùng (ghi trong `.harness-version`) với bản mới, cho bạn xem trước, rồi trộn phần mới vào và giữ chỗ bạn đã tùy biến. Chỗ nào xung đột thì để nguyên và báo lại. Việc trộn tự động áp dụng cho M2, M5, M7; các module khác cần đọc diff và sửa tay.
+
+Xem thay đổi của từng bản trong [CHANGELOG.md](CHANGELOG.md).
 
 ## Sử dụng
 
@@ -49,9 +61,10 @@ Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module
 ```bash
 bash scripts/test-m5.sh
 bash scripts/test-m2m7.sh
+bash scripts/test-update.sh
 ```
 
-Hai script chạy trong repo tạm, không đụng tới project của bạn.
+Các script chạy trong repo tạm, không đụng tới project của bạn.
 
 ## Nguồn và license
 

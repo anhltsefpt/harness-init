@@ -85,4 +85,7 @@ if [ -f docs/LOOP.md ] || [ -f scripts/loop.sh ]; then
   grep -q 'docs/LOOP.md' AGENTS.md 2>/dev/null && ok "AGENTS.md trỏ tới docs/LOOP.md" || bad "AGENTS.md chưa trỏ tới docs/LOOP.md (dán templates/m7/AGENTS-snippet.md)"
 fi
 
+# 9. Mốc phiên bản, để update về sau (không bắt buộc)
+[ -s .harness-version ] && ok "có .harness-version" || echo "⏭  Chưa có .harness-version (chạy update.py stamp để cập nhật được về sau)"
+
 echo "---"; [ $FAIL -eq 0 ] && echo "PASS" || { echo "FAIL: $FAIL mục"; exit 1; }

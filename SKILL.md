@@ -24,7 +24,8 @@ Mỗi section module có: Vấn đề, Khi nào cần, File tạo ra, Yêu cầu
 
 **2. Tóm tắt những gì suy ra được.** Stack, lệnh cài/check/lint/test/build/chạy, các lớp kiến trúc, luồng chính. Mỗi ý kèm nguồn `file:dòng`. Ghi rõ ý nào là SUY ĐOÁN.
 
-**3. Đề xuất module.** Repo có code thì M1 và M5 là mặc định; chỉ bỏ khi người dùng muốn hoặc repo đã có luồng riêng. Nếu người dùng đã nêu module thì dùng danh sách đó, nhưng vẫn báo nếu thấy thiếu hoặc thừa. Nếu chưa nêu, đề xuất từ M1–M8 (app Expo iOS thì nên có M8): mỗi module chọn có một lý do gắn với repo này, mỗi module bỏ có lý do bỏ. Chạy `section.sh` cho các module được chọn.
+**3. Đề xuất module.** Repo có code thì M1 và M5 là mặc định; chỉ bỏ khi người dùng muốn hoặc repo đã có luồng riêng. Nếu người dùng đã nêu module thì dùng danh sách đó, nhưng vẫn báo nếu thấy thiếu hoặc thừa. Nếu chưa nêu, đề xuất từ M1–M8: mỗi module chọn có một lý do gắn với repo này, mỗi module bỏ có lý do bỏ. Chạy `section.sh` cho các module được chọn.
+   **M8 chỉ dành cho app mobile Expo chạy trên iOS.** Chỉ đề xuất khi `package.json` có `expo` và app có bản iOS. Repo backend, web, CLI, thư viện: không đề xuất, không hỏi, không chép file nào của M8; người dùng tự chọn thì nói rõ là nó không có tác dụng ở đó. Monorepo: chỉ dựng M8 trong thư mục app mobile.
 
 **4. Hỏi xác nhận, gom vào MỘT lượt rồi DỪNG.**
 - Chỉ hỏi các câu trong mục "AI phải hỏi để xác nhận" của module đã chọn mà repo không tự trả lời được.

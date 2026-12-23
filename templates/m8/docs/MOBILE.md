@@ -1,6 +1,6 @@
 # Làm app mobile (Expo, iOS)
 
-Đọc cùng `docs/WORKFLOW.md`. Chỉ hỗ trợ iOS simulator. Không dùng Expo Go: nó không có native module của app, nên chạy được ở đó chưa phải là app chạy được.
+Chỉ áp dụng cho code app mobile. Đọc cùng `docs/WORKFLOW.md`. Chỉ hỗ trợ iOS simulator. Không dùng Expo Go: nó không có native module của app, nên chạy được ở đó chưa phải là app chạy được.
 
 ## Luật Expo
 - Trước khi viết code đụng tới Expo hoặc React Native: xem số major của `expo` trong `package.json`, đọc `https://docs.expo.dev/versions/v<major>.0.0/`. Không có ở đó thì tìm trong `https://docs.expo.dev/llms.txt`.

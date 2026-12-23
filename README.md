@@ -12,7 +12,7 @@ Skill đọc repo trước, đề xuất module phù hợp, hỏi bạn xác nh�
 git clone https://github.com/anhltsefpt/harness-init.git ~/.claude/skills/harness-init
 ```
 
-Hãy cài đúng đường dẫn trên, vì skill gọi script theo đường dẫn này. Cần có `bash`, `git` và `python3`. M8 cần thêm Xcode, Maestro và Node 22 trở lên.
+Hãy cài đúng đường dẫn trên, vì skill gọi script theo đường dẫn này. Cần có `bash`, `git` và `python3`. M8 (chỉ cho mobile) cần thêm Xcode, Maestro và Node 22 trở lên.
 
 ## Cập nhật
 
@@ -53,7 +53,7 @@ Hoặc nêu sẵn module: `/harness-init M1 M2 M5`.
 | M5 · Luồng task | Định cỡ, plan, tái hiện, review, cổng kiểm | Bất kỳ project nào agent sửa code |
 | M6 · Chất lượng lâu dài | Benchmark, cleanup, quality doc | Dự án sống lâu, cần theo dõi hiệu năng hoặc chất lượng |
 | M7 · Vòng lặp tự chạy | Mục tiêu, lệnh kiểm, tự biết dừng (cần M5) | Việc lặp lại hoặc định kỳ, không có người ngồi canh |
-| M8 · Mobile | Chạy app thật trên simulator, ảnh hai máy, flow Maestro, so event, 5 tình huống mua (cần M5) | App Expo chạy trên iOS |
+| M8 · **Chỉ cho mobile** | Chạy app thật trên simulator, ảnh hai máy, flow Maestro, so event, 5 tình huống mua (cần M5) | Chỉ app mobile Expo chạy trên iOS. Backend, web: bỏ qua |
 
 Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module.
 

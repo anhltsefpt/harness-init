@@ -91,7 +91,7 @@
   <a href="#m5">M5 · Luồng task (P05)</a>
   <a href="#m6">M6 · Chất lượng lâu dài (P06)</a>
   <a href="#m7">M7 · Vòng lặp tự chạy (P07)</a>
-  <a href="#m8">M8 · Mobile (Expo, iOS)</a>
+  <a href="#m8">M8 · Chỉ mobile (Expo, iOS)</a>
   <div class="grp">Tổng hợp</div>
   <a href="#cau-hoi">Bộ câu hỏi xác nhận</a>
   <a href="#nghiem-thu">Nghiệm thu harness</a>
@@ -140,7 +140,7 @@
     <tr><td>Bất kỳ project nào agent sửa code (mặc định, tự định cỡ)</td><td>M5</td></tr>
     <tr><td>Dự án sống lâu; có dữ liệu có thể thành rác; cần chỉ số hiệu năng hoặc chất lượng</td><td>M6</td></tr>
     <tr><td>Việc lặp lại hoặc định kỳ, muốn agent tự chạy mà không có người ngồi canh</td><td>M7</td></tr>
-    <tr><td>App Expo chạy trên iOS; agent hay báo xong khi app chưa chạy thật</td><td>M8</td></tr>
+    <tr><td><b>Chỉ app mobile</b> (Expo, iOS): agent hay báo xong khi app chưa chạy thật. Không dùng cho backend hay web</td><td>M8</td></tr>
   </table>
   <div class="picker" id="picker">
     <label><input type="checkbox" value="M1"><span><b>M1 · Nền tảng</b><small>Luật, docs, feature list, init.sh</small></span></label>
@@ -150,7 +150,7 @@
     <label><input type="checkbox" value="M5"><span><b>M5 · Luồng task</b><small>Định cỡ, plan, tái hiện, review, cổng kiểm</small></span></label>
     <label><input type="checkbox" value="M6"><span><b>M6 · Chất lượng lâu dài</b><small>Benchmark, cleanup, quality doc</small></span></label>
     <label><input type="checkbox" value="M7"><span><b>M7 · Vòng lặp tự chạy</b><small>Mục tiêu, lệnh kiểm, tự biết dừng</small></span></label>
-    <label><input type="checkbox" value="M8"><span><b>M8 · Mobile</b><small>Expo iOS: chạy app thật, ảnh, Maestro, event</small></span></label>
+    <label><input type="checkbox" value="M8"><span><b>M8 · Mobile</b><small>CHỈ app Expo iOS, không dùng cho backend hay web: chạy app thật, ảnh, Maestro, event</small></span></label>
   </div>
 </section>
 
@@ -607,7 +607,8 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
 
 <!-- ============================ M8 ============================ -->
 <section id="m8" class="card">
-  <h2><span class="tag">M8 · Mobile</span>Làm app hằng ngày (Expo, iOS)</h2>
+  <h2><span class="tag">M8 · CHỈ CHO MOBILE</span>Làm app hằng ngày (Expo, iOS)</h2>
+  <p><b>Chỉ dùng cho app mobile Expo chạy trên iOS.</b> Repo backend, web, CLI hay thư viện thì bỏ qua: module này không có tác dụng gì ở đó.</p>
   <div class="two">
     <div class="box"><b>Vấn đề</b>Typecheck và lint xanh, agent báo xong, nhưng mở simulator thì crash, vỡ layout, bàn phím che nút, paywall hoặc event sai mà không ai biết.</div>
     <div class="box"><b>Khi nào cần</b>Repo là app Expo chạy trên iOS. Cần có M5, vì M8 chặn ở cổng <code>done</code> của M5.</div>
@@ -708,12 +709,12 @@ check "{{thư_mục_service}}" "from ['\"](react|electron)['\"]"   "Service khô
     M5: "M5 Luồng task: chép từ ~/.claude/skills/harness-init/templates/m5/ gồm docs/WORKFLOW.md, .claude/agents/{planner,reproducer,implementer,reviewer}.md, scripts/task.sh, scripts/guard-readonly.sh, mục trong AGENTS.md, .work/ trong .gitignore",
     M6: "M6 Chất lượng: docs/RELIABILITY.md, quality-document.md, scripts/benchmark.sh (gọi code thật), scripts/cleanup-scanner.sh, mục Clean State",
     M7: "M7 Vòng lặp (cần M5): chép từ ~/.claude/skills/harness-init/templates/m7/ gồm docs/LOOP.md, scripts/loop.sh, mục trong AGENTS.md",
-    M8: "M8 Mobile Expo iOS (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md"
+    M8: "M8 Mobile, CHỈ cho app Expo iOS, repo khác thì báo tôi và bỏ qua (cần M5): chép từ ~/.claude/skills/harness-init/templates/m8/ gồm docs/MOBILE.md, docs/events.json, scripts/mobile.mjs, scripts/gates/mobile.sh, mobile.config.json, e2e/smoke.yaml, mục trong AGENTS.md"
   };
   function build(sel) {
     var picked = sel.length
       ? "Module tôi đã chọn trước (vẫn nói nếu bạn thấy thiếu hoặc thừa):\n" + sel.map(function (k) { return "- " + MOD[k]; }).join("\n")
-      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M8, mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
+      : "Tôi chưa chọn module. M1 và M5 là mặc định khi repo có code. Hãy đề xuất thêm từ M1–M8 (M8 chỉ khi repo là app mobile Expo iOS), mỗi module kèm một lý do gắn với repo này. Với module bỏ qua, nêu lý do bỏ.";
     return [
       "Bạn sẽ dựng harness cho repo này theo Harness Playbook (M1–M8). Làm đúng các bước sau.",
       "",

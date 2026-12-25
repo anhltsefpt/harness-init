@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Tóm tắt kiến thức skill harness-init</title>
+<style>
+:root{color-scheme:light only;--bg:#fff;--soft:#f6f7f5;--ink:#1d1f1e;--muted:#5b625e;--line:#dfe3df;--accent:#2f5d50;--accent-soft:#e6efe9;--warn:#8a4b0f;--warn-soft:#fbf0e1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1160px;margin:0 auto}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;padding:36px 16px;border-right:1px solid var(--line)}
+nav b{display:block;padding:0 10px 12px}
+nav a{display:block;padding:5px 10px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:14.5px}
+nav a.sub{padding-left:24px;font-size:14px}
+nav a:hover,nav a:focus-visible{background:var(--accent-soft);color:var(--ink)}
+main{padding:36px 44px 80px;min-width:0}
+h1{font-size:31px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
+h2{font-size:23px;line-height:1.3;margin:0 0 14px}
+h3{font-size:18px;line-height:1.35;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{color:var(--muted);font-size:17.5px}
+section{margin-top:48px}
+ul,ol{margin:0;padding-left:22px}
+li{margin:5px 0;max-width:72ch}
+li::marker{color:var(--accent);font-weight:600}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);padding:0 5px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:13.5px;font-weight:600;border-bottom-width:2px}
+td:first-child{white-space:nowrap}
+.mod{border-top:1px solid var(--line);padding:24px 0}
+.mod:last-child{padding-bottom:0}
+.mod h3 span{color:var(--accent);margin-right:8px}
+.mod h3 em{font-style:normal;font-weight:500;font-size:14px;color:var(--warn);margin-left:8px;white-space:nowrap}
+.mod dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 18px;margin:12px 0 0}
+dt{color:var(--muted);font-size:14.5px;padding-top:1px}
+dd{margin:0;max-width:72ch}
+dd ul{padding-left:18px}
+dd li:first-child{margin-top:0}
+.path{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center}
+.path span{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:14px}
+.path span+span{margin-left:22px;position:relative}
+.path span+span::before{content:"→";position:absolute;left:-19px;color:var(--muted)}
+.path .you{background:var(--accent-soft);border-color:#b9d0c5;color:var(--accent);font-weight:600}
+.note{color:var(--muted);font-size:14.5px;margin-top:10px}
+.sub-h{margin:26px 0 8px}
+.warn{background:var(--warn-soft);border-radius:10px;padding:16px 20px}
+.warn li::marker{color:var(--warn)}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px}
+@media(max-width:820px){
+ .layout{display:block}
+ nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:20px 16px 14px}
+ nav a.sub{display:none}
+ main{padding:26px 18px 60px}
+ h1{font-size:26px}
+ .mod dl{grid-template-columns:minmax(0,1fr);gap:2px}
+ dd{margin-bottom:10px}
+ table.stack thead{display:none}
+ table.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+ table.stack td{display:block;border:0;padding:3px 0;white-space:normal}
+}
+@media print{nav{display:none}.layout{display:block}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Mục lục">
+<b>harness-init</b>
+<a href="#nguyen-tac">Nguyên tắc nền</a>
+<a href="#quy-trinh">Quy trình dựng</a>
+<a href="#module">Mười module</a>
+<a class="sub" href="#m1">M1 Nền tảng</a>
+<a class="sub" href="#m2">M2 Bàn giao</a>
+<a class="sub" href="#m3">M3 Phạm vi</a>
+<a class="sub" href="#m4">M4 Quan sát</a>
+<a class="sub" href="#m5">M5 Luồng task</a>
+<a class="sub" href="#m6">M6 Chất lượng</a>
+<a class="sub" href="#m7">M7 Tự chạy</a>
+<a class="sub" href="#m8">M8 App mobile</a>
+<a class="sub" href="#m9">M9 Phát hành</a>
+<a class="sub" href="#m10">M10 Design</a>
+<a href="#task">Luồng xử lý task</a>
+<a href="#story">Làm theo story</a>
+<a href="#loop">Vòng lặp tự chạy</a>
+<a href="#cap-nhat">Cập nhật harness</a>
+<a href="#loi">Lỗi hay gặp</a>
+<a href="#nghiem-thu">Nghiệm thu</a>
+</nav>
+<main>
+<header>
+<h1>Kiến thức trong skill harness-init</h1>
+<p class="lead">Harness là những file nằm trong repo, giúp agent biết phải làm gì, biết khi nào là xong, nhớ được qua các phiên và chứng minh được mình làm đúng. Prompt mất khi phiên kết thúc, file thì còn.</p>
+</header>
+
+<section id="nguyen-tac">
+<h2>Nguyên tắc nền</h2>
+<ol>
+<li><b>Vấn đề có trước, module có sau.</b> Sửa nhỏ trong một phiên thì chưa cần harness.</li>
+<li><b>Chỉ ghi điều riêng của project.</b> Mỗi dòng phải trả lời được: “thiếu dòng này thì agent sẽ làm sai gì?”</li>
+<li><b>Luật phải kiểm được.</b> “Xong” là lệnh exit 0 hoặc một quan sát cụ thể, không phải “chạy ổn”.</li>
+<li><b>Máy kiểm được thì viết thành script.</b> Chữ trong <code>AGENTS.md</code> có thể bị quên, script thì không.</li>
+<li><b>Kiểm cả công cụ kiểm.</b> Script chỉ đáng tin khi đã thấy nó báo FAIL với lỗi cố ý.</li>
+<li><b>Thông tin riêng phải được xác nhận.</b> AI chỉ tự điền điều đọc được từ repo, kèm nguồn. Còn lại phải hỏi.</li>
+<li><b>Không phát đáp án.</b> Feature khởi đầu ở <code>not-started</code>, evidence để trống.</li>
+</ol>
+</section>
+
+<section id="quy-trinh">
+<h2>Quy trình dựng harness</h2>
+<ol>
+<li><b>Đọc repo</b>, chưa tạo hay sửa file nào.</li>
+<li><b>Tóm tắt điều suy ra được</b>, kèm <code>file:dòng</code>, ghi rõ chỗ nào là suy đoán.</li>
+<li><b>Đề xuất module</b>, có lý do chọn và lý do bỏ. Repo có code thì M1 và M5 là mặc định.</li>
+<li><b>Hỏi gom một lượt rồi dừng.</b> Câu nào cũng kèm đề xuất mặc định để chỉ cần trả lời “OK”.</li>
+<li><b>Tạo file sau khi được xác nhận.</b> M2, M5 và M7–M10 chép nguyên file mẫu. Repo đã có harness thì chỉ bổ sung phần thiếu. Cuối cùng ghi <code>.harness-version</code> và commit file này.</li>
+<li><b>Tự kiểm</b>, gồm cả việc gây lỗi cố ý cho từng script rồi hoàn tác.</li>
+<li><b>Báo cáo</b> bằng bảng điều kiện, bằng chứng, ✅/❌. Mục chưa kiểm thì ghi đúng là chưa kiểm.</li>
+</ol>
+</section>
+
+<section id="module">
+<h2>Mười module</h2>
+<p>M1–M7 dùng cho mọi loại repo. M8–M10 chỉ dành cho app mobile Expo chạy trên iOS; backend, web, CLI thì bỏ qua.</p>
+
+<article class="mod" id="m1">
+<h3><span>M1</span>Nền tảng: luật, danh sách việc, lệnh kiểm</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Agent tự đoán kiến trúc và phạm vi, báo xong khi app chưa chạy.</dd>
+<dt>Khi nào cần</dt><dd>Gần như luôn cần. Đây là nền cho mọi module khác.</dd>
+<dt>File</dt><dd><code>AGENTS.md</code> <code>CLAUDE.md</code> <code>docs/ARCHITECTURE.md</code> <code>docs/PRODUCT.md</code> <code>feature_list.json</code> <code>init.sh</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Startup Rules đánh số: đọc file nào, chạy lệnh gì trước khi code.</li>
+<li>Nền đang hỏng thì sửa trước, không làm feature mới.</li>
+<li><code>feature_list.json</code> chia theo story, tức việc người dùng làm trọn được, không theo màn hình hay tầng code.</li>
+<li>Mô tả là điều kiện quan sát được, kèm một lệnh kiểm. Ghi <code>pass</code> phải kèm lệnh và kết quả.</li>
+<li><code>CLAUDE.md</code> chỉ gồm <code>@AGENTS.md</code> và lệnh nhanh, không chép lại nội dung.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Các lệnh cài, kiểm, build, chạy; lớp nào cấm import lớp nào; danh sách story theo thứ tự làm và tiêu chí pass từng story; ngoài phạm vi; vùng cấm đụng; bằng chứng “app chạy được”.</dd>
+</dl></article>
+
+<article class="mod" id="m2">
+<h3><span>M2</span>Bàn giao giữa các phiên</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Phiên mới không có trí nhớ nên làm lại việc cũ hoặc đảo quyết định cũ.</dd>
+<dt>Khi nào cần</dt><dd>Việc kéo qua nhiều phiên, nhiều máy hoặc nhiều agent.</dd>
+<dt>File</dt><dd><code>session-handoff.md</code> <code>scripts/check-handoff.sh</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Yêu cầu còn mở chép nguyên văn. Viết lại tại chỗ, không thành nhật ký.</li>
+<li>Mỗi điều đang chờ nêu đủ: ai làm, kết thúc khi nào, kiểm bằng gì, cách rẻ nhất để đi tiếp.</li>
+<li>Trước khi lặp lại một bước, kiểm điều gì đã có hiệu lực: commit, push, PR, dữ liệu.</li>
+<li>Cập nhật biên bản trước khi nghỉ, không chỉ đọc lúc bắt đầu.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Có nhiều phiên hay nhiều máy không; lưu bàn giao ở đâu; luồng nào cần mô tả từng bước.</dd>
+</dl></article>
+
+<article class="mod" id="m3">
+<h3><span>M3</span>Phạm vi và tiếp nối</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Agent làm nhiều feature cùng lúc, sửa lan, bị ngắt thì repo dở dang.</dd>
+<dt>Khi nào cần</dt><dd>Từ 3 feature phụ thuộc nhau, phiên dài hoặc dễ bị ngắt.</dd>
+<dt>File</dt><dd>Mục One-Feature-at-a-Time và sơ đồ phụ thuộc, <code>claude-progress.md</code> <code>clean-state-checklist.md</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Mỗi lần một feature: làm, kiểm, commit có feature ID, ghi <code>pass</code>, rồi mới sang cái tiếp.</li>
+<li>Không đụng code ngoài phạm vi, trừ khi bị chặn và phải ghi lý do.</li>
+<li>Ba lớp ghi chép: trạng thái, lịch sử, bàn giao.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Thứ tự phụ thuộc; agent có được tự commit không; quy tắc đặt tên branch và commit.</dd>
+</dl></article>
+
+<article class="mod" id="m4">
+<h3><span>M4</span>Quan sát lúc chạy và hàng rào kiến trúc</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Lỗi im lặng, dữ liệu sai mà không crash; ranh giới kiến trúc bị phá dần.</dd>
+<dt>Khi nào cần</dt><dd>Xử lý dữ liệu nhiều bước, hoặc đã từng gặp lỗi khó tìm.</dd>
+<dt>File</dt><dd>Logger JSON có cấu trúc, <code>scripts/check-architecture.sh</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Log con số chứng minh kết quả <b>đúng</b>. Ví dụ <code>totalChars</code> làm lộ lỗi chunk rỗng, còn <code>chunks.length</code> thì không.</li>
+<li>Không sửa test hay nới ngưỡng để cho qua.</li>
+<li>Sửa lỗi theo thứ tự: tái hiện, xem log, sửa, chạy lại thấy log đã đúng.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Luồng cần log và con số chứng minh đúng; log xuất ra đâu; dữ liệu nhạy cảm cần che.</dd>
+</dl></article>
+
+<article class="mod" id="m5">
+<h3><span>M5</span>Luồng xử lý task</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Agent nhận task là code ngay, tự làm tự chấm. Ngược lại, việc nhỏ mà đi đủ bước thì chậm.</dd>
+<dt>Khi nào cần</dt><dd>Mặc định cho mọi project agent sửa code.</dd>
+<dt>File</dt><dd><code>docs/WORKFLOW.md</code> <code>scripts/task.sh</code> <code>scripts/story.py</code> <code>scripts/guard-readonly.sh</code> và 4 agent trong <code>.claude/agents/</code></dd>
+<dt>Luật chính</dt><dd>Xem phần <a href="#task">Luồng xử lý task</a> và <a href="#story">Làm theo story</a>.</dd>
+<dt>Phải hỏi</dt><dd>Vùng rủi ro cao; lệnh kiểm cho implementer; số vòng review tối đa; model và effort.</dd>
+</dl></article>
+
+<article class="mod" id="m6">
+<h3><span>M6</span>Chất lượng lâu dài</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Chất lượng xuống dần, dữ liệu rác tích lại, “ổn” chỉ là cảm giác.</dd>
+<dt>Khi nào cần</dt><dd>Dự án sống lâu, có dữ liệu lưu trữ hoặc yêu cầu đo được.</dd>
+<dt>File</dt><dd><code>docs/RELIABILITY.md</code> <code>quality-document.md</code> <code>scripts/benchmark.sh</code> <code>scripts/cleanup-scanner.sh</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Benchmark gọi đúng code production, có ngưỡng, vượt thì exit 1.</li>
+<li>Reset chỉ chạm dữ liệu test, không bao giờ chạm dữ liệu thật.</li>
+<li>Điểm chất lượng phải trỏ tới lệnh đã chạy.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Chỉ số và ngưỡng; dữ liệu lưu ở đâu, rác nào có thể xuất hiện; môi trường riêng để reset.</dd>
+</dl></article>
+
+<article class="mod" id="m7">
+<h3><span>M7</span>Vòng lặp tự chạy</h3>
+<dl>
+<dt>Giải quyết</dt><dd>Bạn phải ngồi ra lệnh từng lần cho việc lặp lại hoặc định kỳ.</dd>
+<dt>Khi nào cần</dt><dd>Việc có tiêu chí xong kiểm được bằng máy. Cần có M1 và M5 trước.</dd>
+<dt>File</dt><dd><code>docs/LOOP.md</code> <code>scripts/loop.sh</code></dd>
+<dt>Luật chính</dt><dd>Xem phần <a href="#loop">Vòng lặp tự chạy</a>.</dd>
+<dt>Phải hỏi</dt><dd>Giới hạn mặc định; hành động nào phải dừng để hỏi; báo bạn qua đâu; khoảng cách giữa các lần chạy.</dd>
+</dl></article>
+
+<article class="mod" id="m8">
+<h3><span>M8</span>Làm app mobile hằng ngày <em>Chỉ app Expo iOS</em></h3>
+<dl>
+<dt>Giải quyết</dt><dd>Typecheck xanh, agent báo xong, nhưng mở simulator thì crash, vỡ layout, sai paywall hoặc sai event.</dd>
+<dt>Khi nào cần</dt><dd>Repo là app Expo chạy trên iOS. Cần có M5 trước.</dd>
+<dt>File</dt><dd><code>docs/MOBILE.md</code> <code>scripts/mobile.mjs</code> <code>scripts/gates/mobile.sh</code> <code>mobile.config.json</code> <code>docs/events.json</code> <code>e2e/smoke.yaml</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Phải chạy app thật và nộp bằng chứng mới qua cổng <code>done</code>: ảnh hai máy, flow Maestro, event, lỗi JS.</li>
+<li>Các màn chính được đánh dấu bằng <code>testID</code>.</li>
+<li>App có mua hàng thì cần cửa hàng giả ở dev build. Nó chỉ thay lời gọi tới store, các bước sau là code thật, và phải tự tắt ở bản Release.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Hai máy để kiểm; màn smoke đi qua; file nào tính là “tiền”; event phễu chính; có cho thêm cửa hàng giả vào code không.</dd>
+</dl></article>
+
+<article class="mod" id="m9">
+<h3><span>M9</span>Phát hành App Store <em>Chỉ app Expo iOS</em></h3>
+<dl>
+<dt>Giải quyết</dt><dd>Bản cập nhật làm mất dữ liệu hoặc crash trên máy người đang dùng, trong khi iOS không quay về bản cũ được.</dd>
+<dt>Khi nào cần</dt><dd>App đã có hoặc sắp có trên App Store. Cần có M5 và M8 trước.</dd>
+<dt>File</dt><dd><code>docs/RELEASE.md</code> <code>scripts/release.mjs</code> <code>release.config.json</code> <code>e2e/release/*.yaml</code> <code>store-assets/release-notes.json</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Bản được kiểm và bản được upload là cùng một commit, build từ bản sao sạch.</li>
+<li>Thử cài đè lên bản đang trên store: dữ liệu còn đủ, không crash.</li>
+<li>Người dùng duyệt hai lần (upload, gửi Apple), tự mua thử trên máy thật, tự bấm phát hành.</li>
+<li>Cấm cập nhật OTA. Báo crash phải bắt được cả lỗi JS lẫn lỗi native.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Tài khoản App Store Connect; dữ liệu nào không được mất; commit của bản đang trên store; công cụ báo crash.</dd>
+</dl></article>
+
+<article class="mod" id="m10">
+<h3><span>M10</span>Design <em>Chỉ app Expo iOS mới</em></h3>
+<dl>
+<dt>Giải quyết</dt><dd>Agent tự nghĩ ra giao diện: nhìn là biết AI làm, nhiều chữ, khó dùng, không đúng ý.</dd>
+<dt>Khi nào cần</dt><dd>App mới, chưa có hoặc mới có vài màn. Cần có M5 và M8 trước. App đã nhiều màn thì bỏ qua.</dd>
+<dt>File</dt><dd><code>docs/DESIGN.md</code> <code>scripts/design.mjs</code> <code>scripts/gates/design.sh</code> <code>scripts/gates/build/storyboard.sh</code> <code>design.config.json</code> <code>.claude/agents/first-look.md</code></dd>
+<dt>Luật chính</dt><dd><ul>
+<li>Người dùng chọn app mẫu, hướng và bản vẽ trước khi code.</li>
+<li>Duyệt storyboard cả luồng, không chỉ từng màn. Chưa duyệt thì không qua cổng <code>build</code>.</li>
+<li>Script chặn màu, cỡ chữ, bo góc, icon ngoài quy chuẩn, và nút không có <code>onPress</code>.</li>
+<li>Agent <code>first-look</code> chỉ xem ảnh, nói màn để làm gì và chỗ nào khó hiểu.</li></ul></dd>
+<dt>Phải hỏi</dt><dd>Thích và ghét app mẫu nào, vì sao; chọn hướng nào, bộ icon nào; màn nào là quan trọng.</dd>
+</dl></article>
+</section>
+
+<section id="task">
+<h2>Luồng xử lý task (M5)</h2>
+<p>Định cỡ trước, rồi đi đúng đường của loại đó. Không chắc thì chọn loại nặng hơn. Ô màu xanh là chỗ cần bạn.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Loại</th><th>Đường đi</th></tr></thead>
+<tbody>
+<tr><td><code>small</code></td><td><div class="path"><span>Ghi lý do bỏ plan</span><span>Làm thẳng</span><span>Ghi đã kiểm gì</span></div></td></tr>
+<tr><td><code>feature</code></td><td><div class="path"><span>Brief</span><span>Plan</span><span class="you">Bạn duyệt</span><span>Code</span></div></td></tr>
+<tr><td><code>bug</code></td><td><div class="path"><span>Brief</span><span>Tái hiện</span><span>Sửa</span></div><div class="note">Không tái hiện được thì dừng và hỏi bạn.</div></td></tr>
+<tr><td><code>refactor</code></td><td><div class="path"><span>Brief</span><span>Bổ sung check bảo vệ</span><span>Sửa</span></div></td></tr>
+<tr><td><code>operation</code></td><td><div class="path"><span>Ghi lệnh và cách khôi phục</span><span>Review</span><span class="you">Bạn duyệt</span><span>Chạy đúng một lần</span></div><div class="note">Xoá dữ liệu thật, migration production, deploy, đổi giá hoặc cấu hình ngoài.</div></td></tr>
+<tr><td>Rủi ro <code>high</code></td><td>Thêm reviewer độc lập vào đường đi trên. Không bao giờ là <code>small</code>.</td></tr>
+</tbody></table></div>
+
+<h3 class="sub-h">Bốn vai</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Vai</th><th>Model / effort</th><th>Việc</th></tr></thead>
+<tbody>
+<tr><td><b>planner</b></td><td>opus / xhigh</td><td>Lập plan, chỉ đọc</td></tr>
+<tr><td><b>reproducer</b></td><td>opus / xhigh</td><td>Tái hiện bug, không sửa</td></tr>
+<tr><td><b>implementer</b></td><td>sonnet / medium</td><td>Code theo plan đã duyệt hoặc bug đã tái hiện</td></tr>
+<tr><td><b>reviewer</b></td><td>opus / xhigh</td><td>Tìm chỗ sai, chỉ đọc, không xem lời giải thích của người làm</td></tr>
+</tbody></table></div>
+
+<h3 class="sub-h">Luật khi làm</h3>
+<ul>
+<li><b>Lời bạn thắng mọi diễn giải.</b> Chép nguyên văn vào task; các vai trao đổi qua file <code>.work/&lt;id&gt;/</code>.</li>
+<li><b>Lời duyệt gắn với đúng bản đã duyệt.</b> Plan đổi thì duyệt lại. Khen không phải duyệt; duyệt plan không phải duyệt push, merge hay deploy.</li>
+<li><b>Check đỏ phải phân loại kèm bằng chứng:</b> <code>own-regression</code>, <code>baseline-blocked</code>, <code>suspected-flake</code> hoặc <code>unknown</code>.</li>
+<li><b>Finding có ba cách xử lý:</b> <code>auto-fix</code>, <code>ask-user</code>, <code>no-op</code>. Đề xuất tối đa 3 vòng review.</li>
+<li><b>Dừng</b> khi một lần thử không cho thấy điều gì mới, hoặc khi việc phình khỏi plan.</li>
+<li><b>Báo xong</b> gồm ba phần: Kiểm chứng, Đã tự quyết, Chưa làm.</li>
+</ul>
+</section>
+
+<section id="story">
+<h2>Làm theo story (M5)</h2>
+<p>App hoặc tính năng mới được chia theo việc người dùng làm trọn được. Chia theo màn hình thì màn nào cũng đẹp mà nút bấm không dẫn tới đâu.</p>
+<div class="path" style="margin-bottom:16px"><span class="you">Bạn duyệt danh sách</span><span>Làm một story</span><span>Chạy lại story cũ</span><span>Qua cổng done</span><span class="you">Bạn bấm thử</span><span>Story sau</span></div>
+<ul>
+<li><b>Mỗi story có ba phần:</b> “Tôi muốn … để …”, thấy gì thì coi là xong, và một lệnh đi hết việc đó từ lúc mở app.</li>
+<li><b>Story đầu tiên</b> là đường ngắn nhất cho thấy app có ích.</li>
+<li><b>Quá lớn</b> khi làm hơn một ngày hoặc có hơn ba điều phải thấy: tách thành hai việc nhỏ mà vẫn trọn.</li>
+<li><b>Phần chưa tới lượt thì không hiện ra</b>, để không có nút bấm không ra gì.</li>
+<li><b>Bạn chê thì sửa trong chính story đó.</b> Muốn làm liền nhiều story thì phải cho phép riêng, chỉ tính cho lần đó.</li>
+</ul>
+</section>
+
+<section id="loop">
+<h2>Vòng lặp tự chạy (M7)</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Kiểu</th><th>Dùng khi</th></tr></thead>
+<tbody>
+<tr><td><b>Goal loop</b></td><td>Một mục tiêu, lặp tới khi đạt hoặc chạm điều kiện dừng</td></tr>
+<tr><td><b>Timer loop</b></td><td>Kiểm định kỳ bằng <code>/loop</code>, cron hoặc lịch CI</td></tr>
+<tr><td><b>Maker-checker</b></td><td>Người làm và người kiểm luân phiên, không cần bạn có mặt</td></tr>
+</tbody></table></div>
+<ul style="margin-top:16px">
+<li><b>Mở vòng:</b> lệnh kiểm phải đỏ lúc đầu. File quyết định kết quả bị khoá, đổi là phải duyệt lại.</li>
+<li><b>Kết quả</b> lấy từ lệnh do script chạy, không từ lời agent. Mỗi vòng truyền lại điều đã học.</li>
+<li><b>Dừng khi:</b> đạt, hết vòng, hết giờ, kẹt hai vòng liền, không học thêm gì, hoặc lệnh kiểm hỏng.</li>
+<li><b>Giới hạn mặc định:</b> 8 vòng, 120 phút, mỗi lệnh kiểm tối đa 10 phút.</li>
+<li><b>Phải gọi người:</b> push, merge, deploy, xoá dữ liệu, đổi schema hoặc cấu hình production.</li>
+</ul>
+</section>
+
+<section id="cap-nhat">
+<h2>Cập nhật repo đã dựng harness</h2>
+<p>Gõ <code>/harness-init update</code> trong repo đó. Skill so bản đang dùng, ghi trong <code>.harness-version</code>, với bản mới.</p>
+<ol>
+<li><b>Xem trước:</b> có gì mới, file nào trộn được, file nào phải trộn tay. Dừng chờ bạn đồng ý.</li>
+<li><b>Trộn:</b> đưa phần mới vào, giữ nguyên chỗ đã tuỳ biến. File cần sửa mà chưa commit thì lệnh dừng, không ghi gì.</li>
+<li><b>Xung đột:</b> hai bên trái nhau thì hỏi bạn.</li>
+<li><b>Tự kiểm</b> rồi báo diff. Chỉ commit khi bạn yêu cầu.</li>
+</ol>
+<p class="note">Trộn tự động chỉ áp dụng cho M2, M5 và M7–M10. M1, M3, M4, M6 cần đọc diff và sửa tay.</p>
+</section>
+
+<section id="loi">
+<h2>Lỗi hay gặp</h2>
+<div class="warn"><ul>
+<li>Evidence chung chung như “works”, hoặc để sẵn <code>pass</code> nên agent bỏ qua.</li>
+<li>Docs lệch code. Docs sai còn tệ hơn không có docs.</li>
+<li>Regex quá hẹp, hoặc đếm lỗi trong subshell, nên script luôn báo PASS.</li>
+<li>Tưởng bỏ quyền Edit/Write là chặn được sửa file, trong khi Bash vẫn sửa được.</li>
+<li>Reviewer chạy trong worktree tách từ nhánh chính nên thiếu đúng thay đổi cần đọc.</li>
+<li>Xếp <code>small</code> vì yêu cầu nghe ngắn, dù nó đụng dữ liệu hoặc đổi luật.</li>
+<li>Cửa hàng giả mở khoá thẳng, bỏ qua code mua thật: flow xanh mà không chứng minh gì.</li>
+<li>Duyệt từng màn mà không duyệt cả luồng: agent tự thêm màn và lối vào mà bạn không biết.</li>
+<li>Lệnh kiểm yếu: vòng lặp chỉ chạy sai nhanh hơn.</li>
+<li>Thêm module “cho đủ bộ”, hoặc tự động hoá việc không đáng.</li>
+</ul></div>
+</section>
+
+<section id="nghiem-thu">
+<h2>Nghiệm thu</h2>
+<ul>
+<li>Mọi file tạo ra đều thuộc module đã duyệt, không sót <code>{{…}}</code>.</li>
+<li>Mỗi lệnh, ngưỡng, vùng cấm đều trỏ tới câu trả lời của bạn hoặc <code>file:dòng</code>.</li>
+<li><code>init.sh</code> pass trên repo sạch; mọi script kiểm biết báo FAIL.</li>
+<li><code>feature_list.json</code> hợp lệ, mọi feature ở <code>not-started</code>.</li>
+<li>Agent mới chỉ đọc <code>AGENTS.md</code> mà nêu đúng việc đầu tiên.</li>
+</ul>
+<p class="note">Script có sẵn trong skill: <code>check-harness.sh</code> kiểm harness vừa dựng, các script <code>test-*.sh</code> thử file mẫu của từng module.</p>
+</section>
+
+<footer>Tóm tắt ngày 2026-12-25 theo bản <code>de48f52</code> của github.com/anhltsefpt/harness-init. Chi tiết từng module ở <code>playbook.html</code>. M1–M7 dựa trên github.com/walkinglabs/learn-harness-engineering, Project 01–07.</footer>
+</main>
+</div>
+</body>
+</html>

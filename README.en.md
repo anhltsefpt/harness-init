@@ -65,7 +65,7 @@ The following table describes each module and when you need it:
 | M9 · **Mobile only** | App Store release: upgrade test without data loss, TestFlight, submission for review, phased release (requires M8) | Only Expo iOS apps on the App Store. Skip for backend and web. |
 | M10 · **New mobile apps only** | Design: the user chooses reference apps and mock-ups before coding, a script enforces the color, typography, and icon rules, and an agent reviews screens as a first-time viewer (requires M8) | New Expo iOS apps that are starting on their UI. Skip for existing apps, backend, and web. |
 
-For a quick overview, see the one-page summary [tom-tat.html](tom-tat.html) (in Vietnamese). For the details of each module, see [playbook.html](playbook.html). GitHub only shows the source of these two files, so download them and open them in a browser.
+For a quick overview, see the one-page summary [tom-tat.html](https://anhltsefpt.github.io/harness-init/tom-tat.html) (in Vietnamese). For the details of each module, see [playbook.html](https://anhltsefpt.github.io/harness-init/playbook.html).
 
 ## Run the tests
 

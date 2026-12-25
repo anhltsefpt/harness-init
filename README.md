@@ -57,7 +57,7 @@ Hoặc nêu sẵn module: `/harness-init M1 M2 M5`.
 | M9 · **Chỉ cho mobile** | Phát hành App Store: thử nâng cấp không mất dữ liệu, TestFlight, gửi duyệt, phát hành dần (cần M8) | Chỉ app mobile Expo iOS trên App Store. Backend, web: bỏ qua |
 | M10 · **Chỉ cho app mobile mới** | Design: người dùng duyệt storyboard, chọn mẫu và bản vẽ trước khi code, script giữ màu, chữ, icon đúng quy chuẩn, agent xem lần đầu (cần M8) | App Expo iOS mới bắt đầu làm giao diện. App cũ, backend, web: bỏ qua |
 
-Mở `playbook.html` bằng trình duyệt để đọc chi tiết từng module.
+Muốn nắm nhanh toàn bộ, xem trang tóm tắt [tom-tat.html](tom-tat.html). Muốn đọc chi tiết từng module, xem [playbook.html](playbook.html). GitHub chỉ hiện mã nguồn của hai file này, nên hãy tải về rồi mở bằng trình duyệt.
 
 ## Kiểm thử
 
